@@ -43,7 +43,11 @@ int main(int argc, char** argv) {
     manageer.addDDL(strs);
   }
   if (args[1] == "list") {
-    
+    std::vector<std::string> strs;
+    for (int i = 2; i < args.size(); i++) {
+      strs.push_back(args[i]);
+    }
+    manageer.listDDL(strs);
   }
   return 0;
 }
