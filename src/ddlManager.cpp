@@ -1,18 +1,38 @@
 #include "../include/ddlManager.h"
 
 #include <cstdlib>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
 
 namespace {
+
+std::tm local_tm(std::time_t t = std::time(nullptr)) {
+  std::tm tm{};
+#if defined(_MSC_VER)
+  localtime_s(&tm, &t)
+#else
+  localtime_r(&t, &tm);
+#endif
+      return tm;
+}
+
+Date fetchCurrentDate() {
+  std::tm tm = local_tm();
+  int year = tm.tm_year + 1900;
+  int month = tm.tm_mon + 1;
+  int day = tm.tm_mday;
+  return Date(year, month, day);
+}
+
 /**
  * @brief 把日期由字符串转换为年月日
  * @param 日期字符串
  * @return vector<int>，包含年、月、日三个值
  */
-std::vector<int> getNumberDate(const std::string& date) {
+Date getNumberDate(const std::string& date) {
   int yyyy = 0;
   int mm = 0;
   int dd = 0;
@@ -28,7 +48,7 @@ std::vector<int> getNumberDate(const std::string& date) {
     dd *= 10;
     dd += (date[i] - '0');
   }
-  return std::vector<int>({yyyy, mm, dd});
+  return Date(yyyy, mm, dd);
 }
 
 /**
@@ -44,10 +64,10 @@ bool checkDate(const std::string& date) {
       if (!(date[i] >= '0' && date[i] <= '9')) return false;
     }
   }
-  std::vector<int> numberDate = getNumberDate(date);
-  int yyyy = numberDate[0];
-  int mm = numberDate[1];
-  int dd = numberDate[2];
+  Date numberDate = getNumberDate(date);
+  int yyyy = numberDate.year_;
+  int mm = numberDate.month_;
+  int dd = numberDate.mday_;
   if (mm < 1 || mm > 12 || dd < 1) return false;
   const bool leap_year = (yyyy % 4 == 0 && yyyy % 100 != 0) || yyyy % 400 == 0;
   const int days_in_month[] = {
@@ -380,8 +400,17 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
       std::cout << "Fail to read file\n";
       return CommandStatus::FAIL;
     }
+    Date now = fetchCurrentDate();
     for (int i = 0; i < DDLs.size(); i++) {
-      std::cout << DDLs[i] << "\n";
+      std::cout << DDLs[i];
+      if (DDLs[i].deadline_ < now) {
+        std::cout << "\t**Overdue";
+      } else if (DDLs[i].deadline_ == now) {
+        std::cout << "\t*Today";
+      } else {
+        std::cout << "\tUpcoming";
+      }
+      std::cout << "\n";
     }
     if (DDLs.size() == 0) {
       std::cout << "The DDL list is empty\n";
@@ -402,7 +431,8 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
     if (checkTagOptionValidity(option, tag_title, CommandType::LIST)) {
       std::string path = getFilePath();
       if (!checkFilePath(path)) {
-        std::cout << "ERROE: The file does not exist. Please run add option first.\n";
+        std::cout
+            << "ERROE: The file does not exist. Please run add option first.\n";
         return CommandStatus::FAIL;
       }
       int id = loadFromFile(path);
@@ -411,9 +441,20 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
         return CommandStatus::FAIL;
       }
       bool has_output = false;
+      Date now = fetchCurrentDate();
+      // std::cout << now.year_ << " " << now.month_ << " " << now.mday_ <<
+      // "\n";
       for (int i = 0; i < DDLs.size(); i++) {
         if (DDLs[i].tagTitle_ == tag_title) {
-          std::cout << DDLs[i] << "\n";
+          std::cout << DDLs[i];
+          if (DDLs[i].deadline_ < now) {
+            std::cout << "\t**Overdue";
+          } else if (DDLs[i].deadline_ == now) {
+            std::cout << "\t*Today";
+          } else {
+            std::cout << "\tUpcoming";
+          }
+          std::cout << "\n";
           has_output = true;
         }
       }

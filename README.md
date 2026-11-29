@@ -62,7 +62,9 @@ and to list all the DDLs, the command is:
 ```
 After the DDLs are listed, the program will print the DDL information, with the format:
 ```
-<id>\t<title>\t<due date>\t<tag>\t<status>
+<id>\t<title>\t<due date>\t<tag>\t<status>\t<"Overdue/Today/Upcoming">
+```
+where `\t` is Tab, `<id>` is the id of the DDL, `<title>` is the title of the DDL, `<due date>` is the due date of the DDL, `<tag>` is the tag of the DDL, `<status>` is the status of the DDL, which can be `undone` or `done`, and `<"Overdue/Today/Upcoming">` is the status of the DDL in terms of time, which can be `Overdue`, `Today`, or `Upcoming`.  
 ```
 When the file `data.tsv` is empty, the program will print `The DDL list is empty`
 When the file `data.tsv` does not exist, the program will print `The file does not exist. Please run add option first.\n`;
