@@ -1,8 +1,15 @@
 #include "../include/FileManager.h"
 
+#include <stddef.h>
+
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <stdexcept>
+#include <utility>
+
+#include "../include/util.h"
 
 // 检查文件是否存在
 bool FileManager::checkFilePath() {
@@ -81,7 +88,7 @@ std::vector<DDL> FileManager::loadFromFile() {
       } else {
         reuse_checker[id] = {line_number};
       }
-      if (fields[3] == "Undetemined") {
+      if (fields[3] == "Undetermined") {
         DDLs.push_back(DDL(id, fields[1], getNumberDate(fields[2])));
       } else {
         DDLs.push_back(

@@ -1,5 +1,9 @@
 # DDL Manager
 A simple command line tool to manage your DDLs (Deadlines).
+## Environment
+- C++17
+- GCC 13.3.0
+- cmake > 3.20
 ## Build
 ``` bash
 cmake -B build && cmake --build build

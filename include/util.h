@@ -1,17 +1,16 @@
 #pragma once
-#include <string>
-#include <ostream>
 #include <filesystem>
+#include <ostream>
+#include <string>
+#include <tuple>
 
 enum class Os { Windows, Linux };
 
 constexpr Os currentOs() noexcept {
 #if defined(_WIN32)
   return Os::Windows;
-#elif defined(__linux__)
-  return Os::Linux;
 #else
-  return Os::Unknown;
+  return Os::Linux;
 #endif
 }
 
@@ -57,7 +56,8 @@ inline std::ostream& operator<<(std::ostream& os, const Date& T) {
 struct DDL {
   DDL() = delete;
   DDL(int id, std::string title, Date deadline, bool tag, std::string tagTitle)
-      : title_(title),
+      : id_(id),
+        title_(title),
         deadline_(deadline),
         tag_(tag),
         tagTitle_(tagTitle),
