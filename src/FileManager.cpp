@@ -124,10 +124,10 @@ bool FileManager::loadFromFile(std::vector<DDL>& out) {
   return true;
 }
 
-FileStatus FileManager::checkFileEnd(const std::string& path) {
-  std::ifstream in(path, std::ios::binary | std::ios::ate);
+FileStatus FileManager::checkFileEnd() {
+  std::ifstream in(path_, std::ios::binary | std::ios::ate);
   if (!in) {
-    throw std::runtime_error("Failed to open file: " + path);
+    throw std::runtime_error("Failed to open file: " + path_.string());
   }
   std::streamoff size = in.tellg();
   if (size <= 0) return FileStatus::EMPTY;
@@ -151,7 +151,7 @@ bool FileManager::append(const int id, const std::string& title,
                          const std::string& date, const std::string& tag) {
   FileStatus res = FileStatus::EMPTY;
   if (checkFilePath() == true) {
-    FileStatus res = checkFileEnd(path_);
+    FileStatus res = checkFileEnd();
   } else {
     FileStatus res = FileStatus::EMPTY;
   }

@@ -27,7 +27,7 @@ class FileManager {
  private:
   std::filesystem::path path_;
   bool checkLine(const std::vector<std::string>& strs);
-  FileStatus checkFileEnd(const std::string& path);
+  FileStatus checkFileEnd();
   // 得到目标文件路径
   std::filesystem::path getFilePath() {
     Os os = currentOs();
