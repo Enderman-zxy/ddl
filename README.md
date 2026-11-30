@@ -1,5 +1,6 @@
 # DDL Manager
 A simple command line tool to manage your DDLs (Deadlines).
+[![build](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml/badge.svg)](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml)
 ## Environment
 - C++17
 - GCC 13.3.0
