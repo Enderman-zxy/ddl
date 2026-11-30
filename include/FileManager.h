@@ -22,6 +22,7 @@ class FileManager {
   bool append(const int id, const std::string& title, const std::string& date,
               const std::string& tag);
   bool createDirectory();
+  bool saveAllToFile(const std::vector<DDL>& DDLs);
 
  private:
   std::string path_;

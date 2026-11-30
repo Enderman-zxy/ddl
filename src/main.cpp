@@ -51,6 +51,14 @@ int main(int argc, char** argv) {
       CommandStatus status =  manageer.listDDL(strs);
       return status == CommandStatus::SUCCEED ? 0 : 1;
     }
+    if (args[1] == "done") {
+      std::vector<std::string> strs;
+      for (size_t i = 2; i < args.size(); i++) {
+        strs.push_back(args[i]);
+      }
+      CommandStatus status = manageer.doneDDL(strs);
+      return status == CommandStatus::SUCCEED ? 0 : 1;
+    }
   } catch (const std::filesystem::filesystem_error& e) {
     std::cerr << "File system error: " << e.what() << " (" << e.path1()
               << ")\n";

@@ -202,12 +202,14 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
     Date now = fetchCurrentDate();
     for (size_t i = 0; i < DDLs.size(); i++) {
       std::cout << DDLs[i];
-      if (DDLs[i].deadline_ < now) {
-        std::cout << "\t**Overdue";
-      } else if (DDLs[i].deadline_ == now) {
-        std::cout << "\t*Today";
-      } else {
-        std::cout << "\tUpcoming";
+      if (!DDLs[i].done_) {
+        if (DDLs[i].deadline_ < now) {
+          std::cout << "\t**Overdue";
+        } else if (DDLs[i].deadline_ == now) {
+          std::cout << "\t*Today";
+        } else {
+          std::cout << "\tUpcoming";
+        }
       }
       std::cout << "\n";
     }
@@ -244,13 +246,16 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
       for (size_t i = 0; i < DDLs.size(); i++) {
         if (DDLs[i].tagTitle_ == tag_title) {
           std::cout << DDLs[i];
-          if (DDLs[i].deadline_ < now) {
-            std::cout << "\t**Overdue";
-          } else if (DDLs[i].deadline_ == now) {
-            std::cout << "\t*Today";
-          } else {
-            std::cout << "\tUpcoming";
+          if (!DDLs[i].done_) {
+            if (DDLs[i].deadline_ < now) {
+              std::cout << "\t**Overdue";
+            } else if (DDLs[i].deadline_ == now) {
+              std::cout << "\t*Today";
+            } else {
+              std::cout << "\tUpcoming";
+            }
           }
+
           std::cout << "\n";
           has_output = true;
         }
@@ -267,4 +272,71 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
     std::cout << "Usage: ./ddl list [--tag \"tag title\"]\n";
     return CommandStatus::FAIL;
   }
+}
+
+CommandStatus ddlManager::doneDDL(const std::vector<std::string>& strs) {
+  if (strs.size() != 2) {
+    std::cout << "ERROR: Invalid Param\n";
+    std::cout << "Usage: ./ddl done --id id\n";
+    return CommandStatus::FAIL;
+  }
+  std::string option = strs[0];
+  std::string id_str = strs[1];
+
+  if (option != "--id") {
+    std::cout << "ERROR: Invalid Param\n";
+    std::cout << "Usage: ./ddl done --id id\n";
+    return CommandStatus::FAIL;
+  }
+
+  int id = 0;
+  try {
+    id = std::stoi(id_str);
+  } catch (const std::invalid_argument& e) {
+    std::cout << "ERROR: Invalid id\n";
+    std::cout << "Usage: ./ddl done --id id\n";
+    return CommandStatus::FAIL;
+  } catch (const std::out_of_range& e) {
+    std::cout << "ERROR: Invalid id\n";
+    std::cout << "Usage: ./ddl done --id id\n";
+    return CommandStatus::FAIL;
+  }
+  FileManager file_manager{};
+  if (!file_manager.checkFilePath()) {
+    std::cout
+        << "ERROR: The file does not exist. Please run add option first.\n";
+    return CommandStatus::FAIL;
+  }
+  std::vector<DDL> DDLs;
+  if (!file_manager.loadFromFile(DDLs)) {
+    std::cout << "Fail to load the file\n";
+    return CommandStatus::FAIL;
+  }
+  std::vector<int> id_reuse_checker;
+  for (size_t i = 0; i < DDLs.size(); i++) {
+    if (DDLs[i].id_ == id) {
+      id_reuse_checker.push_back(i);
+    }
+  }
+  if (id_reuse_checker.size() > 1) {
+    std::cout << "Since the id " << id
+              << " is reused in the file, the \"done\" command is refused\n";
+    return CommandStatus::FAIL;
+  }
+  if (id_reuse_checker.size() == 0) {
+    std::cout << "ERROR: The id " << id << " does not exist\n";
+    return CommandStatus::FAIL;
+  }
+  if (DDLs[id_reuse_checker[0]].done_) {
+    std::cout << "The DDL with id " << id << " is already done\n";
+    return CommandStatus::FAIL;
+  }
+  DDLs[id_reuse_checker[0]].done_ = true;
+
+  if (!file_manager.saveAllToFile(DDLs)) {
+    std::cout << "Fail to save the file\n";
+    return CommandStatus::FAIL;
+  }
+  std::cout << "The DDL with id " << id << " is marked as done successfully\n";
+  return CommandStatus::SUCCEED;
 }

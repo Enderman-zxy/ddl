@@ -108,7 +108,7 @@ bool FileManager::loadFromFile(std::vector<DDL>& out) {
   bool reused = false;
   for (const auto& c : reuse_checker) {
     if (c.second.size() > 1) {
-      std::cout << "Warning: The " << c.first << " is reused in line ";
+      std::cout << "Warning: The id " << c.first << " is reused in line ";
       for (size_t i = 0; i < c.second.size(); i++) {
         if (i != 0) std::cout << ", ";
         std::cout << c.second[i];
@@ -178,6 +178,7 @@ bool FileManager::append(const int id, const std::string& title,
       out << "\r\n";
     }
   }
+  out.close();
   return true;
 }
 
@@ -187,4 +188,37 @@ bool FileManager::createDirectory() {
     return true;
   }
   return std::filesystem::create_directories(dirPath.parent_path());
+}
+
+bool FileManager::saveAllToFile(const std::vector<DDL>& DDLs) {
+  std::filesystem::path filePath(path_ + ".tmp");
+
+  {
+    Os os = currentOs();
+    std::ofstream out(filePath, std::ios::out | std::ios::trunc);
+    if (!out) {
+      throw std::runtime_error("Failed to open file: " + filePath.string());
+    }
+    for (const auto& ddl : DDLs) {
+      out << ddl.id_ << "\t" << ddl.title_ << "\t" << ddl.deadline_ << "\t"
+          << ddl.tagTitle_ << "\t" << ddl.done_;
+      if (os == Os::Linux) {
+        out << "\n";
+      } else {
+        out << "\r\n";
+      }
+    }
+    out.flush();
+    if (!out) {
+      throw std::runtime_error("Failed to write to file: " + filePath.string());
+    }
+    out.close();
+  }
+
+  std::error_code ec;
+  std::filesystem::rename(filePath, path_, ec);
+  if (ec) {
+    throw std::runtime_error("Failed to rename file: " + ec.message());
+  }
+  return true;
 }
