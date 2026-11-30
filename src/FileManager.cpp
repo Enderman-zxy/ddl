@@ -73,7 +73,7 @@ bool FileManager::loadFromFile(std::vector<DDL>& out) {
   if (!tsv_data) {
     return false;
   }
-  std::vector<DDL> DDLs;
+  // std::vector<DDL> DDLs;
   std::string line;
   int line_number = 1;
   std::map<int, std::vector<int>> reuse_checker;
@@ -98,8 +98,8 @@ bool FileManager::loadFromFile(std::vector<DDL>& out) {
       } else {
         reuse_checker[id] = {line_number};
       }
-      DDLs.push_back(DDL(id, fields[1], getNumberDate(fields[2]), fields[3],
-                         fields[4] == "1"));
+      out.push_back(DDL(id, fields[1], getNumberDate(fields[2]), fields[3],
+                        fields[4] == "1"));
     } else {
       std::cout << "The line " << line_number << " is error. It is skipped.\n";
     }
@@ -149,10 +149,18 @@ FileStatus FileManager::checkFileEnd(const std::string& path) {
 
 bool FileManager::append(const int id, const std::string& title,
                          const std::string& date, const std::string& tag) {
-  FileStatus res = checkFileEnd(path_);
+  FileStatus res = FileStatus::EMPTY;
+  if (checkFilePath() == true) {
+    FileStatus res = checkFileEnd(path_);
+  } else {
+    FileStatus res = FileStatus::EMPTY;
+  }
   std::ofstream out(path_, std::ios::app);
   Os os = currentOs();
-  if (!out) return false;
+  if (!out) {
+    // std::cout << "Fail to open the file: " << path_ << "\n";
+    return false;
+  }
   if (res == FileStatus::NO) {
     if (os == Os::Linux) {
       out << "\n";
@@ -171,4 +179,12 @@ bool FileManager::append(const int id, const std::string& title,
     }
   }
   return true;
+}
+
+bool FileManager::createDirectory() {
+  std::filesystem::path dirPath(path_);
+  if (std::filesystem::exists(dirPath.parent_path())) {
+    return true;
+  }
+  return std::filesystem::create_directories(dirPath.parent_path());
 }

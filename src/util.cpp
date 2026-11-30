@@ -54,15 +54,3 @@ bool checkDate(const std::string& date) {
       31, leap_year ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
   return dd <= days_in_month[mm - 1];
 }
-
-// 得到目标文件路径
-std::filesystem::path getFilePath() {
-  Os os = currentOs();
-  if (os == Os::Linux) {
-    const char* home = std::getenv("HOME");
-    return std::filesystem::path(home) / ".ddl" / "data.tsv";
-  } else {
-    const char* home = std::getenv("USERPROFILE");
-    return std::filesystem::path(home) / ".ddl" / "data.tsv";
-  }
-}

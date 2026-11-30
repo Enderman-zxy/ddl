@@ -126,13 +126,11 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
   std::string option1 = strs[1];
   std::string date = strs[2];
   if (strs.size() == 3) {
-    std::string path = static_cast<std::string>(getFilePath());
-    FileManager file_manager(path);
+    FileManager file_manager{};
     std::vector<DDL> DDLs;
     if (!file_manager.checkFilePath()) {
       std::cout << "data.tsv does not exist. It will be build automatically\n";
-      std::filesystem::create_directories(
-          static_cast<std::filesystem::path>(path).parent_path());
+      file_manager.createDirectory();
     } else {
       if (!file_manager.loadFromFile(DDLs)) {
         std::cout << "Fail to load the file\n";
@@ -162,14 +160,12 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
     std::string option2 = strs[3];
     std::string tag_title = strs[4];
     if (checkTagOptionValidity(option2, tag_title, CommandType::ADD)) {
-      std::string path = static_cast<std::string>(getFilePath());
-      FileManager file_manager(path);
+      FileManager file_manager{};
       std::vector<DDL> DDLs;
       if (!file_manager.checkFilePath()) {
         std::cout
             << "data.tsv does not exist. It will be build automatically\n";
-        std::filesystem::create_directories(
-            static_cast<std::filesystem::path>(path).parent_path());
+        file_manager.createDirectory();
       } else {
         if (!file_manager.loadFromFile(DDLs)) {
           std::cout << "Fail to load the file\n";
@@ -193,8 +189,7 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
 
 CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
   if (strs.size() == 0) {
-    std::string path = getFilePath();
-    FileManager file_manager(path);
+    FileManager file_manager{};
     if (!file_manager.checkFilePath()) {
       std::cout << "The file does not exist. Please run add option first.\n";
       return CommandStatus::FAIL;
@@ -233,8 +228,7 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
     std::string option = strs[0];
     std::string tag_title = strs[1];
     if (checkTagOptionValidity(option, tag_title, CommandType::LIST)) {
-      std::string path = getFilePath();
-      FileManager file_manager(path);
+      FileManager file_manager{};
       if (!file_manager.checkFilePath()) {
         std::cout
             << "ERROR: The file does not exist. Please run add option first.\n";

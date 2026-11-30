@@ -1,7 +1,9 @@
 #pragma once
 
+#include <filesystem>
 #include <string>
 #include <vector>
+#include "util.h"
 
 struct DDL;
 
@@ -9,16 +11,31 @@ enum class FileStatus { EMPTY, NO, LF, CRLF };
 
 class FileManager {
  public:
-  FileManager() = delete;
+  // FileManager() = delete;
+  FileManager() {
+    path_ = getFilePath();
+  };
   FileManager(std::string path) : path_(path) {}
 
   bool checkFilePath();
   bool loadFromFile(std::vector<DDL>& out);
-  bool append(const int id, const std::string& title,
-              const std::string& date, const std::string& tag);
+  bool append(const int id, const std::string& title, const std::string& date,
+              const std::string& tag);
+  bool createDirectory();
 
  private:
   std::string path_;
   bool checkLine(const std::vector<std::string>& strs);
   FileStatus checkFileEnd(const std::string& path);
+  // 得到目标文件路径
+  std::filesystem::path getFilePath() {
+    Os os = currentOs();
+    if (os == Os::Linux) {
+      const char* home = std::getenv("HOME");
+      return std::filesystem::path(home) / ".ddl" / "data.tsv";
+    } else {
+      const char* home = std::getenv("USERPROFILE");
+      return std::filesystem::path(home) / ".ddl" / "data.tsv";
+    }
+  }
 };

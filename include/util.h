@@ -94,5 +94,3 @@ Date getNumberDate(const std::string& date);
  */
 bool checkDate(const std::string& date);
 
-// 得到目标文件路径
-std::filesystem::path getFilePath();
