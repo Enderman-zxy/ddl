@@ -4,6 +4,10 @@ A simple command line tool to manage your DDLs (Deadlines).
 - C++17
 - GCC 13.3.0
 - cmake > 3.20
+## Supported OS (Compiled but not tested on Windows and MacOS)
+- Linux
+- Windows
+- MacOS
 ## Build
 ``` bash
 cmake -B build && cmake --build build
@@ -69,6 +73,24 @@ After the DDLs are listed, the program will print the DDL information, with the 
 <id>\t<title>\t<due date>\t<tag>\t<status>\t<"Overdue/Today/Upcoming">
 ```
 where `\t` is Tab, `<id>` is the id of the DDL, `<title>` is the title of the DDL, `<due date>` is the due date of the DDL, `<tag>` is the tag of the DDL, `<status>` is the status of the DDL, which can be `undone` or `done`, and `<"Overdue/Today/Upcoming">` is the status of the DDL in terms of time, which can be `Overdue`, `Today`, or `Upcoming`.  
-```
 When the file `data.tsv` is empty, the program will print `The DDL list is empty`
 When the file `data.tsv` does not exist, the program will print `The file does not exist. Please run add option first.\n`;
+
+### done command
+``` bash
+./build/ddl done --id id
+```
+Explanation of the command:
+- `id` is the id of the DDL you want to mark as done.
+For example, to mark the DDL with id `1` as done, the command is:
+``` bash
+./build/ddl done --id 1
+```
+After the DDL is marked as done, the program will print the DDL information, with the format:
+```
+<id>\t<title>\t<due date>\t<tag>\t<status>
+```
+For example, the output of the command is:
+```
+1	finish homework	2024-06-30	math	Done
+```
