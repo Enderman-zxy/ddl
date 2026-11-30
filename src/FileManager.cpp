@@ -191,8 +191,8 @@ bool FileManager::createDirectory() {
 }
 
 bool FileManager::saveAllToFile(const std::vector<DDL>& DDLs) {
-  std::filesystem::path filePath(path_ + ".tmp");
-
+  std::filesystem::path filePath(path_);
+  filePath += ".tmp";
   {
     Os os = currentOs();
     std::ofstream out(filePath, std::ios::out | std::ios::trunc);

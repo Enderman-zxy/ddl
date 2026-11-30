@@ -25,7 +25,7 @@ class FileManager {
   bool saveAllToFile(const std::vector<DDL>& DDLs);
 
  private:
-  std::string path_;
+  std::filesystem::path path_;
   bool checkLine(const std::vector<std::string>& strs);
   FileStatus checkFileEnd(const std::string& path);
   // 得到目标文件路径
