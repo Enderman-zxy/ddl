@@ -151,9 +151,9 @@ bool FileManager::append(const int id, const std::string& title,
                          const std::string& date, const std::string& tag) {
   FileStatus res = FileStatus::EMPTY;
   if (checkFilePath() == true) {
-    FileStatus res = checkFileEnd();
+    res = checkFileEnd();
   } else {
-    FileStatus res = FileStatus::EMPTY;
+    res = FileStatus::EMPTY;
   }
   std::ofstream out(path_, std::ios::app);
   Os os = currentOs();
