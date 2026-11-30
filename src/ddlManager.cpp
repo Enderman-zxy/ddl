@@ -3,7 +3,6 @@
 #include <ctime>
 #include <filesystem>
 #include <iostream>
-#include <ostream>
 
 #include "../include/FileManager.h"
 #include "../include/util.h"
@@ -13,11 +12,11 @@ namespace {
 std::tm local_tm(std::time_t t = std::time(nullptr)) {
   std::tm tm{};
 #if defined(_MSC_VER)
-  localtime_s(&tm, &t)
+  localtime_s(&tm, &t);
 #else
   localtime_r(&t, &tm);
 #endif
-      return tm;
+  return tm;
 }
 
 Date fetchCurrentDate() {
@@ -132,16 +131,29 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
     std::vector<DDL> DDLs;
     if (!file_manager.checkFilePath()) {
       std::cout << "data.tsv does not exist. It will be build automatically\n";
-      std::filesystem::create_directory(path);
+      std::filesystem::create_directories(
+          static_cast<std::filesystem::path>(path).parent_path());
     } else {
-      DDLs = file_manager.loadFromFile();
+      if (!file_manager.loadFromFile(DDLs)) {
+        std::cout << "Fail to load the file\n";
+        return CommandStatus::FAIL;
+      }
     }
-    int next_id = DDLs.size() + 1;
-    if (!file_manager.append(next_id, path, title, date, "Undetermined")) {
+    int next_id = 1;
+    if (DDLs.size() != 0) {
+      next_id = DDLs[0].id_;
+      for (size_t i = 1; i < DDLs.size(); i++) {
+        if (DDLs[i].id_ > next_id) {
+          next_id = DDLs[i].id_;
+        }
+      }
+      next_id++;
+    }
+    if (!file_manager.append(next_id, title, date, "Undetermined")) {
       std::cout << "Fail to add the ddl in the file\n";
       return CommandStatus::FAIL;
     }
-    std::cout << "The DDL is added successfully.";
+    std::cout << "The DDL is added successfully.\n";
     std::cout << next_id << "\t" << title << "\t" << date << "\t"
               << "Undetermined"
               << "\t" << 0 << "\n";
@@ -159,10 +171,13 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
         std::filesystem::create_directories(
             static_cast<std::filesystem::path>(path).parent_path());
       } else {
-        DDLs = file_manager.loadFromFile();
+        if (!file_manager.loadFromFile(DDLs)) {
+          std::cout << "Fail to load the file\n";
+          return CommandStatus::FAIL;
+        }
       }
       int next_id = DDLs.size() + 1;
-      if (!file_manager.append(next_id, path, title, date, tag_title)) {
+      if (!file_manager.append(next_id, title, date, tag_title)) {
         std::cout << "Fail to add the ddl in the file\n";
         return CommandStatus::FAIL;
       }
@@ -184,9 +199,13 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
       std::cout << "The file does not exist. Please run add option first.\n";
       return CommandStatus::FAIL;
     }
-    std::vector<DDL> DDLs = file_manager.loadFromFile();
+    std::vector<DDL> DDLs;
+    if (!file_manager.loadFromFile(DDLs)) {
+      std::cout << "Fail to load the file\n";
+      return CommandStatus::FAIL;
+    }
     Date now = fetchCurrentDate();
-    for (int i = 0; i < DDLs.size(); i++) {
+    for (size_t i = 0; i < DDLs.size(); i++) {
       std::cout << DDLs[i];
       if (DDLs[i].deadline_ < now) {
         std::cout << "\t**Overdue";
@@ -218,13 +237,17 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
       FileManager file_manager(path);
       if (!file_manager.checkFilePath()) {
         std::cout
-            << "ERROE: The file does not exist. Please run add option first.\n";
+            << "ERROR: The file does not exist. Please run add option first.\n";
         return CommandStatus::FAIL;
       }
-      std::vector<DDL> DDLs = file_manager.loadFromFile();
+      std::vector<DDL> DDLs;
+      if (!file_manager.loadFromFile(DDLs)) {
+        std::cout << "Fail to load the file\n";
+        return CommandStatus::FAIL;
+      }
       bool has_output = false;
       Date now = fetchCurrentDate();
-      for (int i = 0; i < DDLs.size(); i++) {
+      for (size_t i = 0; i < DDLs.size(); i++) {
         if (DDLs[i].tagTitle_ == tag_title) {
           std::cout << DDLs[i];
           if (DDLs[i].deadline_ < now) {

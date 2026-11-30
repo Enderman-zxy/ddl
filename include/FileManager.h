@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "util.h"
+struct DDL;
 
 enum class FileStatus { EMPTY, NO, LF, CRLF };
 
@@ -13,8 +13,8 @@ class FileManager {
   FileManager(std::string path) : path_(path) {}
 
   bool checkFilePath();
-  std::vector<DDL> loadFromFile();
-  bool append(const int id, const std::string& path, const std::string& title,
+  bool loadFromFile(std::vector<DDL>& out);
+  bool append(const int id, const std::string& title,
               const std::string& date, const std::string& tag);
 
  private:

@@ -11,6 +11,24 @@
 
 #include "../include/util.h"
 
+namespace {
+// 把数据分开
+std::vector<std::string> splitTsv(const std::string& line) {
+  std::vector<std::string> fields;
+  size_t start = 0;
+  while (true) {
+    size_t pos = line.find('\t', start);
+    if (pos == std::string::npos) {
+      fields.emplace_back(line.substr(start));
+      break;
+    }
+    fields.emplace_back(line.substr(start, pos - start));
+    start = pos + 1;
+  }
+  return fields;
+}
+}  // namespace
+
 // 检查文件是否存在
 bool FileManager::checkFilePath() {
   std::filesystem::path filePath = static_cast<std::filesystem::path>(path_);
@@ -26,7 +44,8 @@ bool FileManager::checkLine(const std::vector<std::string>& strs) {
     return false;
   }
   std::string s_id = strs[0];
-  for (int i = 0; i < s_id.size(); i++) {
+  if (s_id.size() == 0) return false;
+  for (size_t i = 0; i < s_id.size(); i++) {
     if (!(s_id[i] >= '0' && s_id[i] <= '9')) {
       return false;
     }
@@ -45,34 +64,17 @@ bool FileManager::checkLine(const std::vector<std::string>& strs) {
   return true;
 }
 
-// 把数据分开
-std::vector<std::string> splitTsv(const std::string& line) {
-  std::vector<std::string> fields;
-  size_t start = 0;
-  while (true) {
-    size_t pos = line.find('\t', start);
-    if (pos == std::string::npos) {
-      fields.emplace_back(line.substr(start));
-      break;
-    }
-    fields.emplace_back(line.substr(start, pos - start));
-    start = pos + 1;
-  }
-  return fields;
-}
-
 /**
  * @brief 读取data.tsv并检查id复用问题
  * @return DDL
  */
-std::vector<DDL> FileManager::loadFromFile() {
+bool FileManager::loadFromFile(std::vector<DDL>& out) {
   std::fstream tsv_data(path_, std::ios::in);
   if (!tsv_data) {
-    throw std::runtime_error("Fail to open file\n");
+    return false;
   }
   std::vector<DDL> DDLs;
   std::string line;
-  int next_id = 1;
   int line_number = 1;
   std::map<int, std::vector<int>> reuse_checker;
   while (std::getline(tsv_data, line)) {
@@ -82,20 +84,22 @@ std::vector<DDL> FileManager::loadFromFile() {
     if (line.empty()) continue;
     auto fields = splitTsv(line);
     if (checkLine(fields)) {
-      int id = std::stoi(fields[0]);
+      int id = 0;
+      try {
+        id = std::stoi(fields[0]);
+      } catch (const std::out_of_range& e) {
+        std::cout << "The line " << line_number
+                  << " is error. The id is out of range. It is skipped.\n";
+        line_number++;
+        continue;
+      }
       if (reuse_checker.find(id) != reuse_checker.end()) {
         reuse_checker[id].push_back(line_number);
       } else {
         reuse_checker[id] = {line_number};
       }
-      if (fields[3] == "Undetermined") {
-        DDLs.push_back(DDL(id, fields[1], getNumberDate(fields[2])));
-      } else {
-        DDLs.push_back(
-            DDL(id, fields[1], getNumberDate(fields[2]), 1, fields[3]));
-      }
-
-      next_id++;
+      DDLs.push_back(DDL(id, fields[1], getNumberDate(fields[2]), fields[3],
+                         fields[4] == "1"));
     } else {
       std::cout << "The line " << line_number << " is error. It is skipped.\n";
     }
@@ -104,7 +108,7 @@ std::vector<DDL> FileManager::loadFromFile() {
   bool reused = false;
   for (const auto& c : reuse_checker) {
     if (c.second.size() > 1) {
-      std::cout << "Warning: The " << c.first << "is reused in line ";
+      std::cout << "Warning: The " << c.first << " is reused in line ";
       for (size_t i = 0; i < c.second.size(); i++) {
         if (i != 0) std::cout << ", ";
         std::cout << c.second[i];
@@ -117,12 +121,14 @@ std::vector<DDL> FileManager::loadFromFile() {
     std::cout << "If you want to change the id, please change the file in "
               << getFilePath() << " by yourself.\n";
   }
-  return DDLs;
+  return true;
 }
 
 FileStatus FileManager::checkFileEnd(const std::string& path) {
   std::ifstream in(path, std::ios::binary | std::ios::ate);
-
+  if (!in) {
+    throw std::runtime_error("Failed to open file: " + path);
+  }
   std::streamoff size = in.tellg();
   if (size <= 0) return FileStatus::EMPTY;
 
@@ -141,11 +147,10 @@ FileStatus FileManager::checkFileEnd(const std::string& path) {
   return FileStatus::LF;
 }
 
-bool FileManager::append(const int id, const std::string& path,
-                         const std::string& title, const std::string& date,
-                         const std::string& tag) {
-  FileStatus res = checkFileEnd(path);
-  std::ofstream out(path, std::ios::app);
+bool FileManager::append(const int id, const std::string& title,
+                         const std::string& date, const std::string& tag) {
+  FileStatus res = checkFileEnd(path_);
+  std::ofstream out(path_, std::ios::app);
   Os os = currentOs();
   if (!out) return false;
   if (res == FileStatus::NO) {

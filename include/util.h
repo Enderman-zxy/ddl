@@ -55,20 +55,12 @@ inline std::ostream& operator<<(std::ostream& os, const Date& T) {
 
 struct DDL {
   DDL() = delete;
-  DDL(int id, std::string title, Date deadline, bool tag, std::string tagTitle)
+  DDL(int id, std::string title, Date deadline, std::string tagTitle, bool done)
       : id_(id),
         title_(title),
         deadline_(deadline),
-        tag_(tag),
         tagTitle_(tagTitle),
-        done_(0) {}
-  DDL(int id, std::string title, Date deadline)
-      : id_(id),
-        title_(title),
-        deadline_(deadline),
-        tag_(0),
-        tagTitle_("Undetermined"),
-        done_(0) {}
+        done_(done) {}
   int id_;
   std::string title_;
   Date deadline_;
