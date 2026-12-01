@@ -89,6 +89,7 @@ All the DDLs will be saved in a file named `data.tsv` in the directory `~/.ddl/`
 - C++17
 - GCC 13.3.0
 - cmake > 3.20
+
 **Note**: Using MSVC compiler in Windows may cause some problems, so it is recommended to use MinGW compiler in Windows. Also welcome to submit a pull request to fix the problems caused by MSVC compiler. Thank you for your contribution.
 1. If you have cmake installed, you can build the project with the following command:
 In Linux or MacOS:
