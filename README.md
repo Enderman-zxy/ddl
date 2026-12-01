@@ -1,6 +1,9 @@
 # DDL Manager
 A simple command line tool to manage your DDLs (Deadlines).
+
 [![build](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml/badge.svg)](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml)
+
+**Note** : Chinese is not supported yet, so don't use Chinese in the title or tag of the DDLs, otherwise the program may crash.
 ## Environment
 - C++17
 - GCC 13.3.0
@@ -10,16 +13,52 @@ A simple command line tool to manage your DDLs (Deadlines).
 - Windows
 - MacOS
 ## Build
+1. If you have cmake installed, you can build the project with the following command:
+In Linux or MacOS:
 ``` bash
 cmake -B build && cmake --build build
 ```
-## Useage
+In Windows, if your PC has Visual Studio installed, you can build the project with the following command in PowerShell:
+``` powershell
+cmake -B build
+cmake --build build
+```
+In Windows, if you do not have Visual Studio installed, you can build the project with the following command in PowerShell (make sure you have installed MinGW and added it to the PATH):
+``` powershell
+cmake -B build -G "MinGW Makefiles"
+cmake --build build
+```
+
+2. If you do not have cmake installed, you can build the project with the following command:
+In Linux or MacOS:
+``` bash
+mkdir -p build
+g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp -o build/ddl
+```
+In Windows, if your PC has Visual Studio installed, you can build the project with the following command in PowerShell:
+``` powershell
+mkdir build
+cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp
+build\ddl.exe
+```
+In Windows, if you do not have Visual Studio installed, you can build the project with the following command in PowerShell (make sure you have installed MinGW and added it to the PATH):
+``` powershell
+mkdir build
+g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp -o build\ddl.exe
+``` 
+
+## File storage
 All the DDLs will be saved in a file named `data.tsv` in the directory `~/.ddl/` in Linux or `C:\Users\<username>\.ddl\` in Windows, where `<username>` is your username in the system.
 
-Basic commands:
+## Basic commands:
 ### add command
+In Linux or MacOS:
 ``` bash
 ./build/ddl add "ddl title" --due "yyyy-mm-dd" <--tag "tag title">
+```
+In Windows:
+``` powershell
+build\ddl.exe add "ddl title" --due "yyyy-mm-dd" <--tag "tag title">
 ```
 Explanation of the command:
 
@@ -36,12 +75,22 @@ For the titles without spaces, `""` is not required.
 
 
 For example, to add a DDL with title `finish homework`, due date `2024-06-30`, and tag `math`, the command is:
+in Linux or MacOS:
 ``` bash
 ./build/ddl add "finish homework" --due "2024-06-30" --tag "math"
 ```
+in Windows:
+``` powershell
+build\ddl.exe add "finish homework" --due "2024-06-30" --tag "math"
+```
 and to add a DDL with title `finish homework`, due date `2024-06-30`, and default tag `Undetermined`, the command is:
+in Linux or MacOS:
 ``` bash
 ./build/ddl add "finish homework" --due "2024-06-30"
+```
+in Windows:
+``` powershell
+build\ddl.exe add "finish homework" --due "2024-06-30"
 ```
 After the DDL is added, the program will print the DDL information, with the format:
 ```
@@ -54,21 +103,37 @@ For example, the output of the first command is:
 ```
 
 ### list command
+In Linux or MacOS:
 ``` bash
 ./build/ddl list <--tag "tag title">
+```
+In Windows:
+``` powershell
+build\ddl.exe list <--tag "tag title">
 ```
 Explanation of the command:
 - The context in the `<>` means that they are optional.
 - - `""` is required for tag title with spaces. For the titles without spaces, `""` is not required.
 - `tag title` is the tag of the DDLs you want to list, for example: `math`, `cs`, `project`, etc.
 For example, to list all the DDLs with tag `math`, the command is:
+in Linux or MacOS:
 ``` bash
 ./build/ddl list --tag "math"
 ```
+in Windows:
+``` powershell
+build\ddl.exe list --tag "math"
+```
 and to list all the DDLs, the command is:
+in Linux or MacOS:
 ``` bash
 ./build/ddl list
 ```
+in Windows:
+``` powershell
+build\ddl.exe list
+```
+
 After the DDLs are listed, the program will print the DDL information, with the format:
 ```
 <id>\t<title>\t<due date>\t<tag>\t<status>\t<"Overdue/Today/Upcoming">
@@ -78,14 +143,24 @@ When the file `data.tsv` is empty, the program will print `The DDL list is empty
 When the file `data.tsv` does not exist, the program will print `The file does not exist. Please run add option first.\n`;
 
 ### done command
+In Linux or MacOS:
 ``` bash
 ./build/ddl done --id id
+```
+In Windows:
+``` powershell
+build\ddl.exe done --id id
 ```
 Explanation of the command:
 - `id` is the id of the DDL you want to mark as done.
 For example, to mark the DDL with id `1` as done, the command is:
+in Linux or MacOS:
 ``` bash
 ./build/ddl done --id 1
+```
+in Windows:
+``` powershell
+build\ddl.exe done --id 1
 ```
 After the DDL is marked as done, the program will print the DDL information, with the format:
 ```

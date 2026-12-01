@@ -3,3 +3,5 @@ build/
 *.o
 *.exe
 data.tsv
+*.obj
+*.pdb
