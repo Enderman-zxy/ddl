@@ -1,11 +1,24 @@
 cmake_minimum_required(VERSION 3.20)
-
 project(ddl LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-add_executable(ddl src/main.cpp src/ddlManager.cpp
-  src/FileManager.cpp
+# 单配置生成器没指定构建类型时默认 Release，避免手搓出 Debug 版
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+add_executable(ddl src/main.cpp src/ddlManager.cpp src/FileManager.cpp
   src/util.cpp)
-
-target_compile_options(ddl PRIVATE -Wall -Wextra)
+if(MSVC)
+  # -Wall/-Wextra 是 GCC/Clang 写法，msvc 会当成 /Wall 和一个不认识的 /Wextra
+  target_compile_options(ddl PRIVATE /W4 /utf8)
+  target_compile_definitions(ddl PRIVATE NOMINMAX _CRT_SECURE_NO_WARNINGS)
+  # 静态 CRT：产物不再依赖 VC++ Redistributable（VCRUNTIME140.dll 等）
+  set_property(TARGET ddl PROPERTY MSVC_RUNTIME_LIBRARY
+    "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+else()
+  target_compile_options(ddl PRIVATE -Wall -Wextra)
+  if(MINGW)
+    # 把 libstdc++ / libgcc / winpthread 静态链进去，exe 拷到别的机器上直接能跑
+    target_link_options(ddl PRIVATE -static -static-libgcc -static-libstdc++)
+  endif()
+endif()

@@ -1,13 +1,10 @@
 name: build
-
 on:
   push:
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     strategy:
@@ -15,18 +12,48 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-
     steps:
       - uses: actions/checkout@v5
-
+      # Windows 改用 MSYS2 的 MinGW-w64 工具链（gcc + cmake + ninja），
+      # 与本地 MinGW 构建行为一致；静态链接写在 CMakeLists.txt 里，
+      # 保证产物不依赖 libstdc++-6.dll / libgcc_s_seh-1.dll / libwinpthread-1.dll。
+      - name: Setup MSYS2 (MinGW-w64)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+      - name: Configure (Windows / MinGW-w64)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          WS=$(cygpath -m "$GITHUB_WORKSPACE")
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_RUNTIME_OUTPUT_DIRECTORY="$WS/dist"
+      - name: Build (Windows / MinGW-w64)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: cmake --build build -j
+      # 打印 exe 依赖的 DLL；正常应只剩 KERNEL32 / msvcrt(或 api-ms-win-crt-*)
+      - name: Check runtime DLL dependencies (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: objdump -p dist/ddl.exe | grep -i "DLL Name" || true
       - name: Configure
+        if: runner.os != 'Windows'
         run: >
           cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=${{ github.workspace }}/dist
-
       - name: Build
+        if: runner.os != 'Windows'
         run: cmake --build build --config Release -j
-      
       - name: Rename binary
         shell: bash
         env:
@@ -42,7 +69,6 @@ jobs:
             ls -la
             exit 1
           fi
-      
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
@@ -61,7 +87,6 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
-      
       - name: Upload to Release
         uses: softprops/action-gh-release@v3
         with:

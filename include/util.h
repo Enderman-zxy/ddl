@@ -64,7 +64,6 @@ struct DDL {
   int id_;
   std::string title_;
   Date deadline_;
-  bool tag_;
   std::string tagTitle_;
   bool done_ = 0;
 };

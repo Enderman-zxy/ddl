@@ -172,7 +172,16 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
           return CommandStatus::FAIL;
         }
       }
-      int next_id = DDLs.size() + 1;
+      int next_id = 1;
+      if (DDLs.size() != 0) {
+        next_id = DDLs[0].id_;
+        for (size_t i = 1; i < DDLs.size(); i++) {
+          if (DDLs[i].id_ > next_id) {
+            next_id = DDLs[i].id_;
+          }
+        }
+        next_id++;
+      }
       if (!file_manager.append(next_id, title, date, tag_title)) {
         std::cerr << "ERROR: Fail to add the ddl in the file\n";
         return CommandStatus::FAIL;
@@ -191,7 +200,8 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
   if (strs.size() == 0) {
     FileManager file_manager{};
     if (!file_manager.checkFilePath()) {
-      std::cerr << "ERROR: The file does not exist. Please run add option first.\n";
+      std::cerr
+          << "ERROR: The file does not exist. Please run add option first.\n";
       return CommandStatus::FAIL;
     }
     std::vector<DDL> DDLs;
@@ -337,6 +347,6 @@ CommandStatus ddlManager::doneDDL(const std::vector<std::string>& strs) {
     std::cerr << "Fail to save the file\n";
     return CommandStatus::FAIL;
   }
-  std::cerr << "The DDL with id " << id << " is marked as done successfully\n";
+  std::cout << "The DDL with id " << id << " is marked as done successfully\n";
   return CommandStatus::SUCCEED;
 }
