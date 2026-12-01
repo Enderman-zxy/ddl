@@ -21,6 +21,17 @@ bool vertifyFirstParam(const std::string& s) {
   }
 }
 
+void print_help() {
+  std::cout << "Usage in Linux: ./ddl <add|list|done|remove>\n";
+  std::cout << "Usage in Windows: ddl.exe <add|list|done|remove>\n";
+  std::cout << "Options:\n";
+  std::cout << "add \"dll_title\" --due yyyy-mm-dd [--tag \"tag_title\"]\n";
+  std::cout << "list [--tag \"tag_title\"]\n";
+  std::cout << "done --id id\n";
+  std::cout << "remove --id id\n";
+  std::cout << "remove --done\n";
+}
+
 int main(int argc, char** argv) {
   try {
     std::vector<std::string> args;
@@ -28,11 +39,11 @@ int main(int argc, char** argv) {
       args.push_back(argv[i]);
     }
     if (args.size() < 2) {
-      std::cout << "Usage: ddl <add|list|done>\n";
+      print_help();
       return 1;
     }
     if (!vertifyFirstParam(args[1])) {
-      std::cout << "Usage: ddl <add|list|done>\n";
+      print_help();
       return 1;
     }
     ddlManager manageer;
@@ -50,7 +61,7 @@ int main(int argc, char** argv) {
     } else if (args[1] == "remove") {
       status = manageer.removeDDL(strs);
     } else {
-      std::cout << "Usage: ddl <add|list|done>\n";
+      print_help();
     }
     return status == CommandStatus::SUCCEED ? 0 : 1;
   } catch (const std::filesystem::filesystem_error& e) {
