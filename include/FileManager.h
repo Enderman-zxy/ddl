@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <string>
 #include <vector>
+
 #include "util.h"
 
 struct DDL;
@@ -12,9 +13,7 @@ enum class FileStatus { EMPTY, NO, LF, CRLF };
 class FileManager {
  public:
   // FileManager() = delete;
-  FileManager() {
-    path_ = getFilePath();
-  };
+  FileManager() { path_ = getFilePath(); };
   FileManager(std::string path) : path_(path) {}
 
   bool checkFilePath();
@@ -33,9 +32,16 @@ class FileManager {
     Os os = currentOs();
     if (os == Os::Linux) {
       const char* home = std::getenv("HOME");
+      if (!home) {
+        throw std::runtime_error("HOME environment variable is not set.");
+      }
       return std::filesystem::path(home) / ".ddl" / "data.tsv";
     } else {
       const char* home = std::getenv("USERPROFILE");
+      if (!home) {
+        throw std::runtime_error(
+            "USERPROFILE environment variable is not set.");
+      }
       return std::filesystem::path(home) / ".ddl" / "data.tsv";
     }
   }

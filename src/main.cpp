@@ -1,9 +1,10 @@
+#include <stddef.h>
+
 #include <filesystem>
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <vector>
-#include <stdexcept>
-#include <stddef.h>
 
 #include "../include/ddlManager.h"
 
@@ -48,7 +49,7 @@ int main(int argc, char** argv) {
       for (size_t i = 2; i < args.size(); i++) {
         strs.push_back(args[i]);
       }
-      CommandStatus status =  manageer.listDDL(strs);
+      CommandStatus status = manageer.listDDL(strs);
       return status == CommandStatus::SUCCEED ? 0 : 1;
     }
     if (args[1] == "done") {
