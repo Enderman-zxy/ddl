@@ -1,12 +1,12 @@
 #pragma once
 
+#include <cstdlib>
 #include <filesystem>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
 #include "util.h"
-
-struct DDL;
 
 enum class FileStatus { EMPTY, NO, LF, CRLF };
 

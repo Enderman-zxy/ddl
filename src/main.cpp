@@ -1,8 +1,8 @@
 #include <stddef.h>
 
+#include <exception>
 #include <filesystem>
 #include <iostream>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -14,7 +14,7 @@
  * @return 是则返回true，否则返回false
  */
 bool vertifyFirstParam(const std::string& s) {
-  if (s == "add" || s == "list" || s == "done") {
+  if (s == "add" || s == "list" || s == "done" || s == "remove") {
     return true;
   } else {
     return false;
@@ -36,30 +36,23 @@ int main(int argc, char** argv) {
       return 1;
     }
     ddlManager manageer;
+    std::vector<std::string> strs;
+    for (size_t i = 2; i < args.size(); i++) {
+      strs.push_back(args[i]);
+    }
+    CommandStatus status = CommandStatus::FAIL;
     if (args[1] == "add") {
-      std::vector<std::string> strs;
-      for (size_t i = 2; i < args.size(); i++) {
-        strs.push_back(args[i]);
-      }
-      CommandStatus status = manageer.addDDL(strs);
-      return status == CommandStatus::SUCCEED ? 0 : 1;
+      status = manageer.addDDL(strs);
+    } else if (args[1] == "list") {
+      status = manageer.listDDL(strs);
+    } else if (args[1] == "done") {
+      status = manageer.doneDDL(strs);
+    } else if (args[1] == "remove") {
+      status = manageer.removeDDL(strs);
+    } else {
+      std::cout << "Usage: ddl <add|list|done>\n";
     }
-    if (args[1] == "list") {
-      std::vector<std::string> strs;
-      for (size_t i = 2; i < args.size(); i++) {
-        strs.push_back(args[i]);
-      }
-      CommandStatus status = manageer.listDDL(strs);
-      return status == CommandStatus::SUCCEED ? 0 : 1;
-    }
-    if (args[1] == "done") {
-      std::vector<std::string> strs;
-      for (size_t i = 2; i < args.size(); i++) {
-        strs.push_back(args[i]);
-      }
-      CommandStatus status = manageer.doneDDL(strs);
-      return status == CommandStatus::SUCCEED ? 0 : 1;
-    }
+    return status == CommandStatus::SUCCEED ? 0 : 1;
   } catch (const std::filesystem::filesystem_error& e) {
     std::cerr << "File system error: " << e.what() << " (" << e.path1()
               << ")\n";

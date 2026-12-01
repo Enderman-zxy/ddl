@@ -3,6 +3,7 @@
 #include <ctime>
 #include <filesystem>
 #include <iostream>
+#include <stdexcept>
 
 #include "../include/FileManager.h"
 #include "../include/util.h"
@@ -349,4 +350,153 @@ CommandStatus ddlManager::doneDDL(const std::vector<std::string>& strs) {
   }
   std::cout << "The DDL with id " << id << " is marked as done successfully\n";
   return CommandStatus::SUCCEED;
+}
+
+CommandStatus ddlManager::removeDDL(const std::vector<std::string>& strs) {
+  if (strs.size() > 2) {
+    std::cerr << "ERROR: Invalid Param\n";
+    std::cerr << "Usage: ./ddl remove --id id\n";
+    std::cerr << "or: ./ddl remove --done\n";
+    return CommandStatus::FAIL;
+  }
+  if (strs.size() == 0) {
+    std::cerr << "ERROR: Lack Param\n";
+    std::cerr << "Usage: ./ddl remove --id id\n";
+    std::cerr << "or: ./ddl remove --done\n";
+    return CommandStatus::FAIL;
+  }
+  if (strs.size() == 1) {
+    if (strs[0] == "--id") {
+      std::cerr << "ERROR: Lack Param\n";
+      std::cerr << "Usage: ./ddl remove --id id\n";
+      std::cerr << "or: ./ddl remove --done\n";
+      return CommandStatus::FAIL;
+    }
+    if (strs[0] != "--done") {
+      std::cerr << "ERROR: Invalid Param\n";
+      std::cerr << "Usage: ./ddl remove --id id\n";
+      std::cerr << "or: ./ddl remove --done\n";
+      return CommandStatus::FAIL;
+    }
+    if (strs[0] == "--done") {
+      FileManager file_manager{};
+      if (!file_manager.checkFilePath()) {
+        std::cerr
+            << "ERROR: The file does not exist. Please run add option first.\n";
+        return CommandStatus::FAIL;
+      }
+      std::vector<DDL> DDLs;
+      if (!file_manager.loadFromFile(DDLs)) {
+        std::cerr << "ERROR: Fail to load the file\n";
+        return CommandStatus::FAIL;
+      }
+      if (DDLs.size() == 0) {
+        std::cout << "Nothing to remove. The DDL list is empty\n";
+        return CommandStatus::SUCCEED;
+      }
+      bool has_done = false;
+      for (size_t i = 0; i < DDLs.size(); i++) {
+        if (DDLs[i].done_) {
+          DDLs.erase(DDLs.begin() + i);
+          i--;
+          has_done = true;
+        }
+      }
+      if (!file_manager.saveAllToFile(DDLs)) {
+        std::cerr << "Fail to save the file\n";
+        return CommandStatus::FAIL;
+      }
+      if (has_done) {
+        std::cout << "All the done DDLs are removed successfully\n";
+        return CommandStatus::SUCCEED;
+      } else {
+        std::cout << "There is no done DDLs to remove\n";
+        return CommandStatus::SUCCEED;
+      }
+    }
+  }
+  if (strs.size() == 2) {
+    std::string option = strs[0];
+    std::string id_str = strs[1];
+    if (option != "--id") {
+      std::cerr << "ERROR: Invalid Param\n";
+      std::cerr << "Usage: ./ddl remove --id id\n";
+      std::cerr << "or: ./ddl remove --done\n";
+      return CommandStatus::FAIL;
+    }
+    int id = 0;
+    try {
+      id = std::stoi(id_str);
+    } catch (const std::invalid_argument& e) {
+      std::cerr << "ERROR: Invalid id\n";
+      std::cerr << "Usage: ./ddl remove --id id\n";
+      std::cerr << "or: ./ddl remove --done\n";
+      return CommandStatus::FAIL;
+    } catch (const std::out_of_range& e) {
+      std::cerr << "ERROR: Invalid id\n";
+      std::cerr << "Usage: ./ddl remove --id id\n";
+      std::cerr << "or: ./ddl remove --done\n";
+      return CommandStatus::FAIL;
+    }
+    FileManager file_manager{};
+    if (!file_manager.checkFilePath()) {
+      std::cerr
+          << "ERROR: The file does not exist. Please run add option first.\n";
+      return CommandStatus::FAIL;
+    }
+    std::vector<DDL> DDLs;
+    if (!file_manager.loadFromFile(DDLs)) {
+      std::cerr << "ERROR: Fail to load the file\n";
+      return CommandStatus::FAIL;
+    }
+    std::vector<int> id_reuse_checker;
+    for (size_t i = 0; i < DDLs.size(); i++) {
+      if (DDLs[i].id_ == id) {
+        id_reuse_checker.push_back(i);
+      }
+    }
+    if (id_reuse_checker.size() > 1) {
+      std::cerr
+          << "Since the id " << id
+          << " is reused in the file, the \"remove\" command is refused\n";
+      return CommandStatus::FAIL;
+    }
+    if (id_reuse_checker.size() == 0) {
+      std::cerr << "ERROR: The id " << id << " does not exist\n";
+      return CommandStatus::FAIL;
+    }
+    if (DDLs[id_reuse_checker[0]].done_) {
+      DDL tmp = DDLs[id_reuse_checker[0]];
+      DDLs.erase(DDLs.begin() + id_reuse_checker[0]);
+      if (!file_manager.saveAllToFile(DDLs)) {
+        std::cerr << "Fail to save the file. The remove is cancelled.\n";
+        DDLs.insert(DDLs.begin() + id_reuse_checker[0], tmp);
+        return CommandStatus::FAIL;
+      }
+      std::cout << "The DDL with id " << id << " is removed successfully\n";
+      return CommandStatus::SUCCEED;
+    } else {
+      std::cout << "The DDL with id " << id
+                << " is not done yet. Are you sure to remove it? (y/n)\n";
+      std::string answer;
+      std::cin >> answer;
+      if (answer == "y" || answer == "Y") {
+        DDL tmp = DDLs[id_reuse_checker[0]];
+        DDLs.erase(DDLs.begin() + id_reuse_checker[0]);
+        if (!file_manager.saveAllToFile(DDLs)) {
+          std::cerr << "Fail to save the file. The remove is cancelled.\n";
+          DDLs.insert(DDLs.begin() + id_reuse_checker[0], tmp);
+          return CommandStatus::FAIL;
+        }
+        std::cout << "The DDL with id " << id << " is removed successfully\n";
+        return CommandStatus::SUCCEED;
+      }
+      std::cout << "The remove is cancelled\n";
+      return CommandStatus::SUCCEED;
+    }
+  }
+  std::cerr << "ERROR: Invalid Param\n";
+  std::cerr << "Usage: ./ddl remove --id id\n";
+  std::cerr << "or: ./ddl remove --done\n";
+  return CommandStatus::FAIL;
 }
