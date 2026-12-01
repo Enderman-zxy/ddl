@@ -77,8 +77,8 @@ Explanation of the command:
 
 - The context in the `[]` means that they are optional.
 
-- `""` is required for ddl title and tag title with spaces.
-For the titles without spaces, `""` is not required.
+- `""` is required for ddl title and tag title with spaces or `\`.
+For the titles without spaces or `\`, `""` is not required.
 
 - If the command does not have `--tag` and tag title, the default tag will be `Undetermined`.
 
@@ -126,7 +126,7 @@ build\ddl.exe list [--tag "tag title"]
 ```
 Explanation of the command:
 - The context in the `[]` means that they are optional.
-- - `""` is required for tag title with spaces. For the titles without spaces, `""` is not required.
+- - `""` is required for tag title with spaces or `\`. For the titles without spaces or `\`, `""` is not required.
 - `tag title` is the tag of the DDLs you want to list, for example: `math`, `cs`, `project`, etc.
 For example, to list all the DDLs with tag `math`, the command is:
 in Linux or MacOS:
