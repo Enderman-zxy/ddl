@@ -5,3 +5,7 @@
 
 ## 0.1.1
 - 更新 README.md，增加不使用 cmake 的编译方法，补充 Windows 平台的使用方法
+
+## 0.1.2
+- 修复 Windows 平台编译问题，使用 Ninja 生成器
+- 增加release workflow，编译后将可执行文件上传到 release 页面
