@@ -7,3 +7,5 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(ddl src/main.cpp src/ddlManager.cpp
   src/FileManager.cpp
   src/util.cpp)
+
+target_compile_options(ddl PRIVATE -Wall -Wextra)
