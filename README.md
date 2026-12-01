@@ -4,6 +4,18 @@ A simple command line tool to manage your DDLs (Deadlines).
 [![build](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml/badge.svg)](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml)
 
 **Note** : Chinese is not supported yet, so don't use Chinese in the title or tag of the DDLs, otherwise the program may crash.
+
+## Download
+Please download the latest release from [**release page**](https://github.com/Enderman-zxy/ddl/releases)
+
+| OS | File |
+| --- | --- |
+| Linux | ddl-Linux-X64 |
+| Windows | ddl-Windows-X64.exe |
+| MacOS | ddl-macOS-ARM64 |
+
+**Note**: Don't double click the executable file to run it, please run it in the terminal or command prompt, especially in Windows, otherwise the program will not work properly.
+
 ## Environment
 - C++17
 - GCC 13.3.0
@@ -51,18 +63,19 @@ g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp 
 All the DDLs will be saved in a file named `data.tsv` in the directory `~/.ddl/` in Linux or `C:\Users\<username>\.ddl\` in Windows, where `<username>` is your username in the system.
 
 ## Basic commands:
+**Note**: If you compile the project by yourself, please use `./build/ddl` in Linux or MacOS, and `build\ddl.exe` in Windows to run the program. If you download the release from the release page, please rename it to `ddl` in Linux or MacOS, and `ddl.exe` in Windows, and put it in a directory that is in your PATH, so you can run the program from anywhere.
 ### add command
 In Linux or MacOS:
-``` bash
-./build/ddl add "ddl title" --due "yyyy-mm-dd" <--tag "tag title">
+```bash
+./build/ddl add "ddl title" --due "yyyy-mm-dd" [--tag "tag title"]
 ```
 In Windows:
-``` powershell
-build\ddl.exe add "ddl title" --due "yyyy-mm-dd" <--tag "tag title">
+```powershell
+build\ddl.exe add "ddl title" --due "yyyy-mm-dd" [--tag "tag title"]
 ```
 Explanation of the command:
 
-- The context in the `<>` means that they are optional.
+- The context in the `[]` means that they are optional.
 
 - `""` is required for ddl title and tag title with spaces.
 For the titles without spaces, `""` is not required.
@@ -105,14 +118,14 @@ For example, the output of the first command is:
 ### list command
 In Linux or MacOS:
 ``` bash
-./build/ddl list <--tag "tag title">
+./build/ddl list [--tag "tag title"]
 ```
 In Windows:
 ``` powershell
-build\ddl.exe list <--tag "tag title">
+build\ddl.exe list [--tag "tag title"]
 ```
 Explanation of the command:
-- The context in the `<>` means that they are optional.
+- The context in the `[]` means that they are optional.
 - - `""` is required for tag title with spaces. For the titles without spaces, `""` is not required.
 - `tag title` is the tag of the DDLs you want to list, for example: `math`, `cs`, `project`, etc.
 For example, to list all the DDLs with tag `math`, the command is:
