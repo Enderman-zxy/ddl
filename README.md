@@ -25,6 +25,7 @@ Please download the latest release from [**release page**](https://github.com/En
 - Windows
 - MacOS
 ## Build
+**Note**: Using MSVC compiler in Windows may cause some problems, so it is recommended to use MinGW compiler in Windows. Also welcome to submit a pull request to fix the problems caused by MSVC compiler. Thank you for your contribution.
 1. If you have cmake installed, you can build the project with the following command:
 In Linux or MacOS:
 ``` bash
