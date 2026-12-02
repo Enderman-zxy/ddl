@@ -31,10 +31,20 @@ std::vector<std::string> splitTsv(const std::string& line) {
 }
 }  // namespace
 
-// 检查文件是否存在
-bool FileManager::checkFilePath() {
-  std::filesystem::path filePath = static_cast<std::filesystem::path>(path_);
-  if (std::filesystem::exists(filePath)) {
+// 检查json文件是否存在
+bool FileManager::checkJsonFilePath() {
+  std::filesystem::path jsonFilePath =
+      static_cast<std::filesystem::path>(path_);
+  if (std::filesystem::exists(jsonFilePath)) {
+    return true;
+  }
+  return false;
+}
+
+bool FileManager::checkTsvFilePath() {
+  std::filesystem::path tsvFilePath =
+      static_cast<std::filesystem::path>(tsv_path_);
+  if (std::filesystem::exists(tsvFilePath)) {
     return true;
   }
   return false;
@@ -148,7 +158,7 @@ bool FileManager::loadFromFileJSON(std::vector<DDL>& out) {
   }
   if (reused == true) {
     std::cout << "If you want to change the id, please change the file in "
-              << getFilePath() << " by yourself.\n";
+              << getJsonFilePath() << " by yourself.\n";
   }
   return true;
 }
@@ -158,7 +168,7 @@ bool FileManager::loadFromFileJSON(std::vector<DDL>& out) {
  * @return DDL
  */
 bool FileManager::loadFromFileTSV(std::vector<DDL>& out) {
-  std::fstream tsv_data(path_, std::ios::in);
+  std::fstream tsv_data(tsv_path_, std::ios::in);
   if (!tsv_data) {
     return false;
   }
@@ -208,7 +218,33 @@ bool FileManager::loadFromFileTSV(std::vector<DDL>& out) {
   }
   if (reused == true) {
     std::cout << "If you want to change the id, please change the file in "
-              << getFilePath() << " by yourself.\n";
+              << getJsonFilePath() << " by yourself.\n";
+  }
+  return true;
+}
+
+bool FileManager::loadTsvToJson(std::vector<DDL>& transfer) {
+  std::cout << "data.tsv exists. It will be loaded and saved to data.json\n";
+  if (!loadFromFileTSV(transfer)) {
+    std::cerr << "ERROR: Fail to load the file\n";
+    return false;
+  }
+  if (!saveAllToJSON(transfer)) {
+    std::cout << "ERROR: Fail to save to data.json\n";
+    return false;
+  }
+  return true;
+}
+
+bool FileManager::renameTsvToBak() {
+  std::filesystem::path tsvFilePath(tsv_path_);
+  std::filesystem::path bakFilePath = tsvFilePath;
+  bakFilePath += ".bak";
+  std::error_code ec;
+  std::filesystem::rename(tsvFilePath, bakFilePath, ec);
+  if (ec) {
+    std::cerr << "ERROR: Fail to rename the file: " << ec.message() << "\n";
+    return false;
   }
   return true;
 }

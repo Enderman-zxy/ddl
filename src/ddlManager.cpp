@@ -130,7 +130,7 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
   if (strs.size() == 3) {
     FileManager file_manager{};
     std::vector<DDL> DDLs;
-    if (!file_manager.checkFilePath()) {
+    if (!file_manager.checkJsonFilePath()) {
       std::cout << "data.json does not exist. It will be build automatically\n";
       file_manager.createDirectory();
     } else {
@@ -166,7 +166,7 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
     if (checkTagOptionValidity(option2, tag_title, CommandType::ADD)) {
       FileManager file_manager{};
       std::vector<DDL> DDLs;
-      if (!file_manager.checkFilePath()) {
+      if (!file_manager.checkJsonFilePath()) {
         std::cout
             << "data.json does not exist. It will be build automatically\n";
         file_manager.createDirectory();
@@ -205,7 +205,7 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
 CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
   if (strs.size() == 0) {
     FileManager file_manager{};
-    if (!file_manager.checkFilePath()) {
+    if (!file_manager.checkJsonFilePath()) {
       std::cerr
           << "ERROR: The file does not exist. Please run add option first.\n";
       return CommandStatus::FAIL;
@@ -247,7 +247,7 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
     std::string tag_title = strs[1];
     if (checkTagOptionValidity(option, tag_title, CommandType::LIST)) {
       FileManager file_manager{};
-      if (!file_manager.checkFilePath()) {
+      if (!file_manager.checkJsonFilePath()) {
         std::cerr
             << "ERROR: The file does not exist. Please run add option first.\n";
         return CommandStatus::FAIL;
@@ -318,7 +318,7 @@ CommandStatus ddlManager::doneDDL(const std::vector<std::string>& strs) {
     return CommandStatus::FAIL;
   }
   FileManager file_manager{};
-  if (!file_manager.checkFilePath()) {
+  if (!file_manager.checkJsonFilePath()) {
     std::cerr
         << "ERROR: The file does not exist. Please run add option first.\n";
     return CommandStatus::FAIL;
@@ -385,7 +385,7 @@ CommandStatus ddlManager::removeDDL(const std::vector<std::string>& strs) {
     }
     if (strs[0] == "--done") {
       FileManager file_manager{};
-      if (!file_manager.checkFilePath()) {
+      if (!file_manager.checkJsonFilePath()) {
         std::cerr
             << "ERROR: The file does not exist. Please run add option first.\n";
         return CommandStatus::FAIL;
@@ -444,7 +444,7 @@ CommandStatus ddlManager::removeDDL(const std::vector<std::string>& strs) {
       return CommandStatus::FAIL;
     }
     FileManager file_manager{};
-    if (!file_manager.checkFilePath()) {
+    if (!file_manager.checkJsonFilePath()) {
       std::cerr
           << "ERROR: The file does not exist. Please run add option first.\n";
       return CommandStatus::FAIL;

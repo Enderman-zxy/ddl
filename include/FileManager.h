@@ -13,20 +13,26 @@ enum class FileStatus { EMPTY, NO, LF, CRLF };
 class FileManager {
  public:
   // FileManager() = delete;
-  FileManager() { path_ = getFilePath(); };
-  FileManager(std::string path) : path_(path) {}
+  FileManager() {
+    path_ = getJsonFilePath();
+    tsv_path_ = getTsvFilePath();
+  };
 
-  bool checkFilePath();
+  bool checkJsonFilePath();
+  bool checkTsvFilePath();
   bool loadFromFileTSV(std::vector<DDL>& out);
   bool createDirectory();
   bool saveAllToJSON(const std::vector<DDL>& DDLs);
   bool loadFromFileJSON(std::vector<DDL>& out);
+  bool loadTsvToJson(std::vector<DDL>& transfer);
+  bool renameTsvToBak();
 
  private:
   std::filesystem::path path_;
+  std::filesystem::path tsv_path_;
   bool checkLine(const std::vector<std::string>& strs);
   // 得到目标文件路径
-  std::filesystem::path getFilePath() {
+  std::filesystem::path getJsonFilePath() {
     Os os = currentOs();
     if (os == Os::Linux) {
       const char* home = std::getenv("HOME");
@@ -41,6 +47,24 @@ class FileManager {
             "USERPROFILE environment variable is not set.");
       }
       return std::filesystem::path(home) / ".ddl" / "data.json";
+    }
+  }
+
+  std::filesystem::path getTsvFilePath() {
+    Os os = currentOs();
+    if (os == Os::Linux) {
+      const char* home = std::getenv("HOME");
+      if (!home) {
+        throw std::runtime_error("HOME environment variable is not set.");
+      }
+      return std::filesystem::path(home) / ".ddl" / "data.tsv";
+    } else {
+      const char* home = std::getenv("USERPROFILE");
+      if (!home) {
+        throw std::runtime_error(
+            "USERPROFILE environment variable is not set.");
+      }
+      return std::filesystem::path(home) / ".ddl" / "data.tsv";
     }
   }
 };
