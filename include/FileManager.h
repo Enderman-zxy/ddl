@@ -17,16 +17,14 @@ class FileManager {
   FileManager(std::string path) : path_(path) {}
 
   bool checkFilePath();
-  bool loadFromFile(std::vector<DDL>& out);
-  bool append(const int id, const std::string& title, const std::string& date,
-              const std::string& tag);
+  bool loadFromFileTSV(std::vector<DDL>& out);
   bool createDirectory();
-  bool saveAllToFile(const std::vector<DDL>& DDLs);
+  bool saveAllToJSON(const std::vector<DDL>& DDLs);
+  bool loadFromFileJSON(std::vector<DDL>& out);
 
  private:
   std::filesystem::path path_;
   bool checkLine(const std::vector<std::string>& strs);
-  FileStatus checkFileEnd();
   // 得到目标文件路径
   std::filesystem::path getFilePath() {
     Os os = currentOs();
@@ -35,14 +33,14 @@ class FileManager {
       if (!home) {
         throw std::runtime_error("HOME environment variable is not set.");
       }
-      return std::filesystem::path(home) / ".ddl" / "data.tsv";
+      return std::filesystem::path(home) / ".ddl" / "data.json";
     } else {
       const char* home = std::getenv("USERPROFILE");
       if (!home) {
         throw std::runtime_error(
             "USERPROFILE environment variable is not set.");
       }
-      return std::filesystem::path(home) / ".ddl" / "data.tsv";
+      return std::filesystem::path(home) / ".ddl" / "data.json";
     }
   }
 };
