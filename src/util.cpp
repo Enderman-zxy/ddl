@@ -54,3 +54,12 @@ bool checkDate(const std::string& date) {
       31, leap_year ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
   return dd <= days_in_month[mm - 1];
 }
+
+bool hasInvalidCharacters(const std::string& str) {
+  for (char c : str) {
+    if (c == '\t' || c == '\n' || c == '\r') {
+      return true;
+    }
+  }
+  return false;
+}

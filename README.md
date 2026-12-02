@@ -82,7 +82,7 @@ build\ddl.exe remove --done
 - `--done` means to remove all the DDLs that have been marked as done without confirmation.
 
 ## File storage
-All the DDLs will be saved in a file named `data.tsv` in the directory `~/.ddl/` in Linux or `C:\Users\<username>\.ddl\` in Windows, where `<username>` is your username in the system.
+All the DDLs will be saved in a file named `data.json` in the directory `~/.ddl/` in Linux or `C:\Users\<username>\.ddl\` in Windows, where `<username>` is your username in the system.
 
 ## Build (if you want to compile the project by yourself)
 **Environment**

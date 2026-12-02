@@ -20,21 +20,13 @@ std::tm local_tm(std::time_t t = std::time(nullptr)) {
   return tm;
 }
 
+
 Date fetchCurrentDate() {
   std::tm tm = local_tm();
   int year = tm.tm_year + 1900;
   int month = tm.tm_mon + 1;
   int day = tm.tm_mday;
   return Date(year, month, day);
-}
-
-bool hasTAB(const std::string& s) {
-  for (size_t i = 0; i < s.size(); i++) {
-    if (s[i] == '\t') {
-      return true;
-    }
-  }
-  return false;
 }
 
 // 检查Add指令的标题、操作、日期
@@ -64,9 +56,8 @@ bool checkAddCommandValidity(const std::vector<std::string>& strs) {
   std::string title = strs[0];
   std::string option1 = strs[1];
   std::string date = strs[2];
-  if (hasTAB(title)) {
-    std::cerr << "ERROR: " << title
-              << " contains TAB, which is not a valid option\n";
+  if (hasInvalidCharacters(title)) {
+    std::cerr << "ERROR: The title contains invalid characters\n";
     std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
                  "\"tag title\"]\n";
     return false;
@@ -101,9 +92,20 @@ bool checkTagOptionValidity(const std::string& option,
       return false;
     }
   }
-  if (hasTAB(tag_title)) {
-    std::cerr << "ERROR: " << tag_title
-              << " contains TAB, which is not a valid tag\n";
+  if (tag_title.size() == 0) {
+    std::cerr << "ERROR: The tag title is empty\n";
+    if (command_type == CommandType::ADD) {
+      std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
+                   "\"tag title\"]\n";
+      return false;
+    }
+    if (command_type == CommandType::LIST) {
+      std::cerr << "Usage: ./ddl list [--tag \"tag title\"]\n";
+      return false;
+    }
+  }
+  if (hasInvalidCharacters(tag_title)) {
+    std::cerr << "ERROR: The tag title contains invalid characters\n";
     if (command_type == CommandType::ADD) {
       std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
                    "\"tag title\"]\n";
@@ -116,7 +118,6 @@ bool checkTagOptionValidity(const std::string& option,
   }
   return true;
 }
-
 }  // namespace
 
 CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
@@ -129,11 +130,11 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
   if (strs.size() == 3) {
     FileManager file_manager{};
     std::vector<DDL> DDLs;
-    if (!file_manager.checkFilePath()) {
-      std::cout << "data.tsv does not exist. It will be build automatically\n";
+    if (!file_manager.checkJsonFilePath()) {
+      std::cout << "data.json does not exist. It will be build automatically\n";
       file_manager.createDirectory();
     } else {
-      if (!file_manager.loadFromFile(DDLs)) {
+      if (!file_manager.loadFromFileJSON(DDLs)) {
         std::cerr << "ERROR: Fail to load the file\n";
         return CommandStatus::FAIL;
       }
@@ -148,7 +149,9 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
       }
       next_id++;
     }
-    if (!file_manager.append(next_id, title, date, "Undetermined")) {
+    DDLs.push_back(
+        DDL(next_id, title, getNumberDate(date), "Undetermined", false));
+    if (!file_manager.saveAllToJSON(DDLs)) {
       std::cerr << "ERROR: Fail to add the ddl in the file\n";
       return CommandStatus::FAIL;
     }
@@ -163,12 +166,12 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
     if (checkTagOptionValidity(option2, tag_title, CommandType::ADD)) {
       FileManager file_manager{};
       std::vector<DDL> DDLs;
-      if (!file_manager.checkFilePath()) {
+      if (!file_manager.checkJsonFilePath()) {
         std::cout
-            << "data.tsv does not exist. It will be build automatically\n";
+            << "data.json does not exist. It will be build automatically\n";
         file_manager.createDirectory();
       } else {
-        if (!file_manager.loadFromFile(DDLs)) {
+        if (!file_manager.loadFromFileJSON(DDLs)) {
           std::cerr << "ERROR: Fail to load the file\n";
           return CommandStatus::FAIL;
         }
@@ -183,7 +186,9 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
         }
         next_id++;
       }
-      if (!file_manager.append(next_id, title, date, tag_title)) {
+      DDLs.push_back(
+          DDL(next_id, title, getNumberDate(date), tag_title, false));
+      if (!file_manager.saveAllToJSON(DDLs)) {
         std::cerr << "ERROR: Fail to add the ddl in the file\n";
         return CommandStatus::FAIL;
       }
@@ -200,13 +205,13 @@ CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
 CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
   if (strs.size() == 0) {
     FileManager file_manager{};
-    if (!file_manager.checkFilePath()) {
+    if (!file_manager.checkJsonFilePath()) {
       std::cerr
           << "ERROR: The file does not exist. Please run add option first.\n";
       return CommandStatus::FAIL;
     }
     std::vector<DDL> DDLs;
-    if (!file_manager.loadFromFile(DDLs)) {
+    if (!file_manager.loadFromFileJSON(DDLs)) {
       std::cerr << "ERROR: Fail to load the file\n";
       return CommandStatus::FAIL;
     }
@@ -242,13 +247,13 @@ CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
     std::string tag_title = strs[1];
     if (checkTagOptionValidity(option, tag_title, CommandType::LIST)) {
       FileManager file_manager{};
-      if (!file_manager.checkFilePath()) {
+      if (!file_manager.checkJsonFilePath()) {
         std::cerr
             << "ERROR: The file does not exist. Please run add option first.\n";
         return CommandStatus::FAIL;
       }
       std::vector<DDL> DDLs;
-      if (!file_manager.loadFromFile(DDLs)) {
+      if (!file_manager.loadFromFileJSON(DDLs)) {
         std::cerr << "Fail to load the file\n";
         return CommandStatus::FAIL;
       }
@@ -313,13 +318,13 @@ CommandStatus ddlManager::doneDDL(const std::vector<std::string>& strs) {
     return CommandStatus::FAIL;
   }
   FileManager file_manager{};
-  if (!file_manager.checkFilePath()) {
+  if (!file_manager.checkJsonFilePath()) {
     std::cerr
         << "ERROR: The file does not exist. Please run add option first.\n";
     return CommandStatus::FAIL;
   }
   std::vector<DDL> DDLs;
-  if (!file_manager.loadFromFile(DDLs)) {
+  if (!file_manager.loadFromFileJSON(DDLs)) {
     std::cerr << "ERROR: Fail to load the file\n";
     return CommandStatus::FAIL;
   }
@@ -344,7 +349,7 @@ CommandStatus ddlManager::doneDDL(const std::vector<std::string>& strs) {
   }
   DDLs[id_reuse_checker[0]].done_ = true;
 
-  if (!file_manager.saveAllToFile(DDLs)) {
+  if (!file_manager.saveAllToJSON(DDLs)) {
     std::cerr << "Fail to save the file\n";
     return CommandStatus::FAIL;
   }
@@ -380,13 +385,13 @@ CommandStatus ddlManager::removeDDL(const std::vector<std::string>& strs) {
     }
     if (strs[0] == "--done") {
       FileManager file_manager{};
-      if (!file_manager.checkFilePath()) {
+      if (!file_manager.checkJsonFilePath()) {
         std::cerr
             << "ERROR: The file does not exist. Please run add option first.\n";
         return CommandStatus::FAIL;
       }
       std::vector<DDL> DDLs;
-      if (!file_manager.loadFromFile(DDLs)) {
+      if (!file_manager.loadFromFileJSON(DDLs)) {
         std::cerr << "ERROR: Fail to load the file\n";
         return CommandStatus::FAIL;
       }
@@ -402,7 +407,7 @@ CommandStatus ddlManager::removeDDL(const std::vector<std::string>& strs) {
           has_done = true;
         }
       }
-      if (!file_manager.saveAllToFile(DDLs)) {
+      if (!file_manager.saveAllToJSON(DDLs)) {
         std::cerr << "Fail to save the file\n";
         return CommandStatus::FAIL;
       }
@@ -439,13 +444,13 @@ CommandStatus ddlManager::removeDDL(const std::vector<std::string>& strs) {
       return CommandStatus::FAIL;
     }
     FileManager file_manager{};
-    if (!file_manager.checkFilePath()) {
+    if (!file_manager.checkJsonFilePath()) {
       std::cerr
           << "ERROR: The file does not exist. Please run add option first.\n";
       return CommandStatus::FAIL;
     }
     std::vector<DDL> DDLs;
-    if (!file_manager.loadFromFile(DDLs)) {
+    if (!file_manager.loadFromFileJSON(DDLs)) {
       std::cerr << "ERROR: Fail to load the file\n";
       return CommandStatus::FAIL;
     }
@@ -468,7 +473,7 @@ CommandStatus ddlManager::removeDDL(const std::vector<std::string>& strs) {
     if (DDLs[id_reuse_checker[0]].done_) {
       DDL tmp = DDLs[id_reuse_checker[0]];
       DDLs.erase(DDLs.begin() + id_reuse_checker[0]);
-      if (!file_manager.saveAllToFile(DDLs)) {
+      if (!file_manager.saveAllToJSON(DDLs)) {
         std::cerr << "Fail to save the file. The remove is cancelled.\n";
         DDLs.insert(DDLs.begin() + id_reuse_checker[0], tmp);
         return CommandStatus::FAIL;
@@ -483,7 +488,7 @@ CommandStatus ddlManager::removeDDL(const std::vector<std::string>& strs) {
       if (answer == "y" || answer == "Y") {
         DDL tmp = DDLs[id_reuse_checker[0]];
         DDLs.erase(DDLs.begin() + id_reuse_checker[0]);
-        if (!file_manager.saveAllToFile(DDLs)) {
+        if (!file_manager.saveAllToJSON(DDLs)) {
           std::cerr << "Fail to save the file. The remove is cancelled.\n";
           DDLs.insert(DDLs.begin() + id_reuse_checker[0], tmp);
           return CommandStatus::FAIL;

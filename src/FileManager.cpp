@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "../include/util.h"
+#include "../third_party/nlohmann/json.hpp"
 
 namespace {
 // 把数据分开
@@ -30,10 +31,20 @@ std::vector<std::string> splitTsv(const std::string& line) {
 }
 }  // namespace
 
-// 检查文件是否存在
-bool FileManager::checkFilePath() {
-  std::filesystem::path filePath = static_cast<std::filesystem::path>(path_);
-  if (std::filesystem::exists(filePath)) {
+// 检查json文件是否存在
+bool FileManager::checkJsonFilePath() {
+  std::filesystem::path jsonFilePath =
+      static_cast<std::filesystem::path>(path_);
+  if (std::filesystem::exists(jsonFilePath)) {
+    return true;
+  }
+  return false;
+}
+
+bool FileManager::checkTsvFilePath() {
+  std::filesystem::path tsvFilePath =
+      static_cast<std::filesystem::path>(tsv_path_);
+  if (std::filesystem::exists(tsvFilePath)) {
     return true;
   }
   return false;
@@ -66,11 +77,98 @@ bool FileManager::checkLine(const std::vector<std::string>& strs) {
 }
 
 /**
+ * @brief 读取data.json并检查id复用问题
+ * @return DDL
+ */
+bool FileManager::loadFromFileJSON(std::vector<DDL>& out) {
+  std::ifstream json_data(path_, std::ios::in);
+  if (!json_data) {
+    std::cerr << "ERROR: Fail to open the file: " << path_ << "\n";
+    return false;
+  }
+  nlohmann::json data;
+  try {
+    json_data >> data;
+  } catch (const nlohmann::json::parse_error& e) {
+    std::cerr << "ERROR: Fail to parse the JSON file: " << path_ << "\n";
+    return false;
+  }
+  if (!data.is_array()) {
+    std::cerr << "ERROR: The JSON file is not an array: " << path_ << "\n";
+  }
+  std::map<int, std::vector<int>> reuse_checker;
+  bool reused = false;
+  int object_count = 0;
+  for (const auto& item : data) {
+    if (!item.is_object()) {
+      std::cerr << "ERROR: The JSON file contains a non-object item: " << path_
+                << "\n";
+      return false;
+    }
+    if (!item.contains("id") || !item.contains("title") ||
+        !item.contains("deadline") || !item.contains("tagTitle") ||
+        !item.contains("done")) {
+      std::cerr
+          << "ERROR: The JSON object is missing required fields in object "
+          << object_count << " of " << path_ << "\n";
+      return false;
+    }
+    int id = 0;
+    try {
+      id = item.at("id").get<int>();
+    } catch (const nlohmann::json::type_error& e) {
+      std::cerr << "ERROR: The 'id' field is not an integer in object "
+                << object_count << " of " << path_ << "\n";
+      return false;
+    }
+    std::string title = item.at("title").get<std::string>();
+    std::string date = item.at("deadline").get<std::string>();
+    if (!checkDate(date)) {
+      std::cerr << "ERROR: The 'deadline' field is not a valid date in object "
+                << object_count << " of " << path_ << "\n";
+      return false;
+    }
+    std::string tagTitle = item.at("tagTitle").get<std::string>();
+    bool done = false;
+    try {
+      done = item.at("done").get<bool>();
+    } catch (const nlohmann::json::type_error& e) {
+      std::cerr << "ERROR: The 'done' field is not a boolean in object "
+                << object_count << " of " << path_ << "\n";
+      return false;
+    }
+    if (reuse_checker.find(id) != reuse_checker.end()) {
+      reuse_checker[id].push_back(object_count);
+    } else {
+      reuse_checker[id] = {object_count};
+    }
+    for (const auto& c : reuse_checker) {
+      if (c.second.size() > 1) {
+        std::cout << "Warning: The id " << c.first << " is reused in object ";
+        for (size_t i = 0; i < c.second.size(); i++) {
+          if (i != 0) std::cout << ", ";
+          std::cout << c.second[i];
+        }
+        std::cout << "\n";
+        reused = true;
+      }
+    }
+    out.push_back(DDL(id, title, getNumberDate(date), tagTitle, done));
+    object_count++;
+  }
+  if (reused == true) {
+    std::cout << "If you want to change the id, please change the file in "
+              << getJsonFilePath() << " by yourself.\n";
+  }
+  return true;
+}
+
+/**
  * @brief 读取data.tsv并检查id复用问题
  * @return DDL
  */
-bool FileManager::loadFromFile(std::vector<DDL>& out) {
-  std::fstream tsv_data(path_, std::ios::in);
+bool FileManager::loadFromFileTSV(std::vector<DDL>& out) {
+  std::fstream tsv_data(tsv_path_, std::ios::in);
   if (!tsv_data) {
     return false;
   }
@@ -120,66 +218,34 @@ bool FileManager::loadFromFile(std::vector<DDL>& out) {
   }
   if (reused == true) {
     std::cout << "If you want to change the id, please change the file in "
-              << getFilePath() << " by yourself.\n";
+              << getJsonFilePath() << " by yourself.\n";
   }
   return true;
 }
 
-FileStatus FileManager::checkFileEnd() {
-  std::ifstream in(path_, std::ios::binary | std::ios::ate);
-  if (!in) {
-    throw std::runtime_error("Failed to open file: " + path_.string());
-  }
-  std::streamoff size = in.tellg();
-  if (size <= 0) return FileStatus::EMPTY;
-
-  in.seekg(size - 1);
-  char last = 0;
-
-  if (!in.get(last)) return FileStatus::NO;
-
-  if (last != '\n') return FileStatus::NO;
-
-  if (size >= 2) {
-    in.seekg(size - 2);
-    char prev = 0;
-    if (in.get(prev) && prev == '\r') return FileStatus::CRLF;
-  }
-  return FileStatus::LF;
-}
-
-bool FileManager::append(const int id, const std::string& title,
-                         const std::string& date, const std::string& tag) {
-  FileStatus res = FileStatus::EMPTY;
-  if (checkFilePath() == true) {
-    res = checkFileEnd();
-  } else {
-    res = FileStatus::EMPTY;
-  }
-  std::ofstream out(path_, std::ios::app);
-  Os os = currentOs();
-  if (!out) {
-    // std::cout << "Fail to open the file: " << path_ << "\n";
+bool FileManager::loadTsvToJson(std::vector<DDL>& transfer) {
+  std::cout << "data.tsv exists. It will be loaded and saved to data.json\n";
+  if (!loadFromFileTSV(transfer)) {
+    std::cerr << "ERROR: Fail to load the file\n";
     return false;
   }
-  if (res == FileStatus::NO) {
-    if (os == Os::Linux) {
-      out << "\n";
-    } else {
-      out << "\r\n";
-    }
+  if (!saveAllToJSON(transfer)) {
+    std::cout << "ERROR: Fail to save to data.json\n";
+    return false;
   }
-  out << id << "\t" << title << "\t" << date << "\t" << tag << "\t" << 0;
-  if (res == FileStatus::LF) out << "\n";
-  if (res == FileStatus::CRLF) out << "\r\n";
-  if (res == FileStatus::EMPTY || res == FileStatus::NO) {
-    if (os == Os::Linux) {
-      out << "\n";
-    } else {
-      out << "\r\n";
-    }
+  return true;
+}
+
+bool FileManager::renameTsvToBak() {
+  std::filesystem::path tsvFilePath(tsv_path_);
+  std::filesystem::path bakFilePath = tsvFilePath;
+  bakFilePath += ".bak";
+  std::error_code ec;
+  std::filesystem::rename(tsvFilePath, bakFilePath, ec);
+  if (ec) {
+    std::cerr << "ERROR: Fail to rename the file: " << ec.message() << "\n";
+    return false;
   }
-  out.close();
   return true;
 }
 
@@ -191,28 +257,42 @@ bool FileManager::createDirectory() {
   return std::filesystem::create_directories(dirPath.parent_path());
 }
 
-bool FileManager::saveAllToFile(const std::vector<DDL>& DDLs) {
+bool FileManager::saveAllToJSON(const std::vector<DDL>& DDLs) {
   std::filesystem::path filePath(path_);
   filePath += ".tmp";
   {
-    Os os = currentOs();
     std::ofstream out(filePath, std::ios::out | std::ios::trunc);
     if (!out) {
       throw std::runtime_error("Failed to open file: " + filePath.string());
     }
+    nlohmann::json data = nlohmann::json::array();
     for (const auto& ddl : DDLs) {
-      out << ddl.id_ << "\t" << ddl.title_ << "\t" << ddl.deadline_ << "\t"
-          << ddl.tagTitle_ << "\t" << ddl.done_;
-      if (os == Os::Linux) {
-        out << "\n";
-      } else {
-        out << "\r\n";
+      nlohmann::json item;
+      item["id"] = ddl.id_;
+      item["title"] = ddl.title_;
+      std::string deadline_str = "";
+      if (ddl.deadline_.year_ < 10) {
+        deadline_str += "000";
+      } else if (ddl.deadline_.year_ < 100) {
+        deadline_str += "00";
+      } else if (ddl.deadline_.year_ < 1000) {
+        deadline_str += "0";
       }
+      deadline_str += std::to_string(ddl.deadline_.year_) + "-";
+      if (ddl.deadline_.month_ < 10) {
+        deadline_str += "0";
+      }
+      deadline_str += std::to_string(ddl.deadline_.month_) + "-";
+      if (ddl.deadline_.mday_ < 10) {
+        deadline_str += "0";
+      }
+      deadline_str += std::to_string(ddl.deadline_.mday_);
+      item["deadline"] = deadline_str;
+      item["tagTitle"] = ddl.tagTitle_;
+      item["done"] = ddl.done_;
+      data.push_back(item);
     }
-    out.flush();
-    if (!out) {
-      throw std::runtime_error("Failed to write to file: " + filePath.string());
-    }
+    out << data.dump(4);
     out.close();
   }
 
