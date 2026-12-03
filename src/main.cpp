@@ -12,6 +12,7 @@
 #include "../include/ddlManager.h"
 #include "../third_party/nlohmann/json.hpp"
 #include "../include/Migration.h"
+#include "../include/FileManager.h"
 
 /**
  * @brief 检查第一个参数是否为add/list/done

@@ -1,6 +1,7 @@
 #pragma once
-#include "FileManager.h"
-#include "InteractionManager.h"
+
+class InteractionManager;
+class FileManager;
 
 bool handleTsvToJsonMigration(InteractionManager& interaction_manager,
                           FileManager& file_manager);

@@ -4,7 +4,6 @@
 #include "Types.h"
 
 struct DDL;
-struct CommandResult;
 
 class InteractionManager {
  public:

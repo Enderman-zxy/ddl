@@ -1,5 +1,13 @@
 #include "../include/Migration.h"
 
+#include <string>
+#include <vector>
+
+#include "../include/FileManager.h"
+#include "../include/InteractionManager.h"
+#include "../include/Types.h"
+#include "../include/util.h"
+
 bool handleTsvToJsonMigration(InteractionManager& interaction_manager,
                               FileManager& file_manager) {
   if (!file_manager.checkTsvFilePath()) {
