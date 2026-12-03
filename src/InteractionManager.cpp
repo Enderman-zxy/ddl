@@ -1,4 +1,4 @@
-#include "../include/InterationManager.h"
+#include "../include/InteractionManager.h"
 
 #include <stddef.h>
 
@@ -83,4 +83,22 @@ bool InteractionManager::askUserConfirm(std::string message) {
   std::string input;
   std::getline(std::cin, input);
   return (input == "y" || input == "Y");
+}
+
+MigrationAction InteractionManager::askUserMigrationAction() {
+  while (true) {
+    std::cout << "data.json already exists. Do you want to overwrite or append "
+                 "(o for overwrite, a for append, c for cancel)?\n";
+    std::string input;
+    std::getline(std::cin, input);
+    if (input == "o" || input == "O") {
+      return MigrationAction::OVERWRITE;
+    } else if (input == "a" || input == "A") {
+      return MigrationAction::APPEND;
+    } else if (input == "c" || input == "C") {
+      return MigrationAction::CANCEL;
+    } else {
+      std::cout << "Invalid input. Please enter 'o', 'a', or 'c'.\n";
+    }
+  }
 }

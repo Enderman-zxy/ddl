@@ -249,19 +249,6 @@ FileLoadResult FileManager::loadFromFileTSV(std::vector<DDL>& out) {
   return result;
 }
 
-bool FileManager::loadTsvToJson(std::vector<DDL>& transfer) {
-  std::cout << "data.tsv exists. It will be loaded and saved to data.json\n";
-  if (!loadFromFileTSV(transfer).success) {
-    std::cerr << "ERROR: Fail to load the file\n";
-    return false;
-  }
-  if (!saveAllToJSON(transfer)) {
-    std::cout << "ERROR: Fail to save to data.json\n";
-    return false;
-  }
-  return true;
-}
-
 bool FileManager::renameTsvToBak() {
   std::filesystem::path tsvFilePath(tsv_path_);
   std::filesystem::path bakFilePath = tsvFilePath;

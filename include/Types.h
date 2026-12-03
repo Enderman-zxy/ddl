@@ -15,6 +15,8 @@ enum class CommandStatus {
 enum class Os { Windows, Linux };
 enum class FileStatus { EMPTY, NO, LF, CRLF };
 
+enum class MigrationAction { OVERWRITE, APPEND, CANCEL };
+
 struct FileLoadResult {
   bool success;
   std::string error_message;

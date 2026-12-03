@@ -7,10 +7,11 @@
 #include <string>
 #include <vector>
 
-#include "../include/InterationManager.h"
+#include "../include/InteractionManager.h"
 #include "../include/Types.h"
 #include "../include/ddlManager.h"
 #include "../third_party/nlohmann/json.hpp"
+#include "../include/Migration.h"
 
 /**
  * @brief 检查第一个参数是否为add/list/done
@@ -27,17 +28,23 @@ bool vertifyFirstParam(const std::string& s) {
 
 int main(int argc, char** argv) {
   try {
-    InteractionManager interactionManager;
+    InteractionManager interaction_manager;
     std::vector<std::string> args;
+    {
+      FileManager file_manager_tmp;
+      if (!handleTsvToJsonMigration(interaction_manager, file_manager_tmp)) {
+        return 1;
+      }
+    }
     for (int i = 0; i < argc; i++) {
       args.push_back(argv[i]);
     }
     if (args.size() < 2) {
-      interactionManager.printHelp();
+      interaction_manager.printHelp();
       return 1;
     }
     if (!vertifyFirstParam(args[1])) {
-      interactionManager.printHelp();
+      interaction_manager.printHelp();
       return 1;
     }
     ddlManager manager;
@@ -47,36 +54,36 @@ int main(int argc, char** argv) {
     }
     CommandResult command_result = {CommandStatus::SUCCEED, "", {}};
     if (args[1] == "add") {
-      interactionManager.printError(manager.addDDL(
+      interaction_manager.printError(manager.addDDL(
           strs,
           [&](const std::string& message) {
-            interactionManager.printWarning(const_cast<std::string&>(message));
+            interaction_manager.printWarning(const_cast<std::string&>(message));
           },
           [&](const std::string& message) {
-            interactionManager.printMessage(const_cast<std::string&>(message));
+            interaction_manager.printMessage(const_cast<std::string&>(message));
           }));
     } else if (args[1] == "list") {
       auto result = manager.listDDL(
           strs, command_result, [&](const std::string& message) {
-            interactionManager.printWarning(const_cast<std::string&>(message));
+            interaction_manager.printWarning(const_cast<std::string&>(message));
           });
       if (result.has_value()) {
-        interactionManager.printDDLList(
+        interaction_manager.printDDLList(
             result.value(), strs.size() == 0 ? "Undetermined" : strs[1]);
       } else {
-        interactionManager.printError(command_result);
+        interaction_manager.printError(command_result);
       }
     } else if (args[1] == "done") {
-      interactionManager.printError(manager.doneDDL(strs));
+      interaction_manager.printError(manager.doneDDL(strs));
     } else if (args[1] == "remove") {
-      interactionManager.printError(
+      interaction_manager.printError(
           manager.removeDDL(strs, [&](const std::string& message) {
-            return interactionManager.askUserConfirm(message);
+            return interaction_manager.askUserConfirm(message);
           }));
     } else if (args[1] == "help") {
-      interactionManager.printHelp();
+      interaction_manager.printHelp();
     } else {
-      interactionManager.printHelp();
+      interaction_manager.printHelp();
     }
     return command_result.status == CommandStatus::SUCCEED ? 0 : 1;
   } catch (const nlohmann::json::parse_error& e) {

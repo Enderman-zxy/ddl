@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include "Types.h"
 
 struct DDL;
 struct CommandResult;
@@ -13,4 +14,5 @@ class InteractionManager {
   void printDDLList(const std::vector<DDL>& DDLs, std::string tagTitle);
   bool askUserConfirm(std::string message);
   void printWarning(std::string& message);
+  MigrationAction askUserMigrationAction();
 };
