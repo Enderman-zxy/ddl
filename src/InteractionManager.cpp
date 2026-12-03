@@ -7,6 +7,32 @@
 #include "../include/Types.h"
 #include "../include/util.h"
 
+namespace {
+enum class Color { RED, YELLOW, BLUE, GREEN, MAGENTA, GRAY, RESET };
+
+inline std::ostream& operator<<(std::ostream& os, Color color) {
+  switch (color) {
+    case Color::RED:
+      return os << "\033[31m";
+    case Color::YELLOW:
+      return os << "\033[33m";
+    case Color::BLUE:
+      return os << "\033[34m";
+    case Color::GREEN:
+      return os << "\033[32m";
+    case Color::MAGENTA:
+      return os << "\033[35m";
+    case Color::GRAY:
+      return os << "\033[90m";
+    case Color::RESET:
+      return os << "\033[0m";
+    default:
+      return os;
+  }
+}
+
+}  // namespace
+
 void InteractionManager::printHelp() {
   std::cout << "Usage in Linux: ./ddl <add|list|done|remove>\n";
   std::cout << "Usage in Windows: ddl.exe <add|list|done|remove>\n";
@@ -20,11 +46,13 @@ void InteractionManager::printHelp() {
 
 void InteractionManager::printError(CommandResult command_result) {
   if (command_result.error_message != "") {
-    std::cerr << command_result.error_message << "\n";
+    std::cerr << Color::RED << command_result.error_message << Color::RESET
+              << "\n";
   }
   for (size_t i = 0; i < command_result.warnings.size(); i++) {
     if (i != 0) std::cerr << "\n";
-    std::cerr << command_result.warnings[i];
+    std::cerr << Color::YELLOW << command_result.warnings[i] << Color::RESET
+              << "\n";
   }
   CommandStatus status = command_result.status;
   if (status == CommandStatus::INVALID_PARAM) {
@@ -43,16 +71,21 @@ void InteractionManager::printError(CommandResult command_result) {
   } else if (status == CommandStatus::SUCCEED) {
     std::cout << "Succeed\n";
   } else {
-    std::cerr << "ERROR: Unknown error occurred\n";
+    std::cerr << Color::RED << "ERROR: Unknown error occurred" << Color::RESET
+              << "\n";
   }
 }
 
 void InteractionManager::printMessage(const std::string& message) {
-  if (message != "") std::cout << message << "\n";
+  if (message != "") {
+    std::cout << message << "\n";
+  }
 }
 
 void InteractionManager::printWarning(const std::string& message) {
-  if (message != "") std::cerr << message << "\n";
+  if (message != "") {
+    std::cout << Color::YELLOW << message << Color::RESET << "\n";
+  }
 }
 
 void InteractionManager::printDDLList(const std::vector<DDL>& DDLs,
@@ -60,17 +93,30 @@ void InteractionManager::printDDLList(const std::vector<DDL>& DDLs,
   Date now = fetchCurrentDate();
   for (size_t i = 0; i < DDLs.size(); i++) {
     if (tagTitle == "Undetermined" || DDLs[i].tagTitle_ == tagTitle) {
-      std::cout << DDLs[i];
-      if (!DDLs[i].done_) {
+      // std::cout << DDLs[i];
+      // if (!DDLs[i].done_) {
+      //   if (DDLs[i].deadline_ < now) {
+      //     std::cout << "\t**Overdue";
+      //   } else if (DDLs[i].deadline_ == now) {
+      //     std::cout << "\t*Today";
+      //   } else {
+      //     std::cout << "\tUpcoming";
+      //   }
+      // }
+      // std::cout << "\n";
+      if (DDLs[i].done_) {
+        std::cout << Color::GRAY << DDLs[i] << Color::RESET << "\n";
+      } else {
         if (DDLs[i].deadline_ < now) {
-          std::cout << "\t**Overdue";
+          std::cout << Color::MAGENTA << DDLs[i] << "\t**Overdue"
+                    << Color::RESET << "\n";
         } else if (DDLs[i].deadline_ == now) {
-          std::cout << "\t*Today";
+          std::cout << Color::GREEN << DDLs[i] << "\t*Today" << Color::RESET
+                    << "\n";
         } else {
-          std::cout << "\tUpcoming";
+          std::cout << Color::BLUE << DDLs[i] << "\tUpcoming" << Color::RESET << "\n";
         }
       }
-      std::cout << "\n";
     }
   }
   if (DDLs.size() == 0) {
