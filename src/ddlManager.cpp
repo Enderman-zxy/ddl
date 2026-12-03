@@ -1,333 +1,266 @@
 #include "../include/ddlManager.h"
 
 #include <ctime>
-#include <filesystem>
-#include <iostream>
+#include <map>
+#include <optional>
 #include <stdexcept>
+#include <utility>
+#include <vector>
 
 #include "../include/FileManager.h"
+#include "../include/Types.h"
 #include "../include/util.h"
 
 namespace {
-
-std::tm local_tm(std::time_t t = std::time(nullptr)) {
-  std::tm tm{};
-#if defined(_WIN32)
-  localtime_s(&tm, &t);
-#else
-  localtime_r(&t, &tm);
-#endif
-  return tm;
-}
-
-
-Date fetchCurrentDate() {
-  std::tm tm = local_tm();
-  int year = tm.tm_year + 1900;
-  int month = tm.tm_mon + 1;
-  int day = tm.tm_mday;
-  return Date(year, month, day);
-}
-
 // 检查Add指令的标题、操作、日期
 bool checkAddCommandValidity(const std::vector<std::string>& strs) {
   if (strs.size() < 3) {
-    std::cerr << "ERROR: Lack Param\n";
-    std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
-                 "\"tag title\"]\n";
     return false;
   }
   if (strs.size() == 4 && strs[3] == "--tag") {
-    std::cerr << "ERROR: Lack Param\n";
-    std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
-                 "\"tag title\"]\n";
     return false;
   }
   if (strs.size() == 4 && strs[3] != "--tag") {
-    std::cerr << "ERROR: Invalid Param\n";
-    std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
-                 "\"tag title\"]\n";
     return false;
   }
   if (strs.size() > 5) {
-    std::cerr << "ERROR: invalid Param\n";
     return false;
   }
   std::string title = strs[0];
   std::string option1 = strs[1];
   std::string date = strs[2];
   if (hasInvalidCharacters(title)) {
-    std::cerr << "ERROR: The title contains invalid characters\n";
-    std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
-                 "\"tag title\"]\n";
     return false;
   }
   if (option1 != "--due") {
-    std::cerr << "ERROR: " << option1 << " is not a valid option\n";
-    std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
-                 "\"tag title\"]\n";
     return false;
   }
   if (!checkDate(date)) {
-    std::cerr << "ERROR: " << date << " is not a valid date\n";
-    std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
-                 "\"tag title\"]\n";
     return false;
   }
   return true;
 }
 
 bool checkTagOptionValidity(const std::string& option,
-                            const std::string& tag_title,
-                            CommandType command_type) {
+                            const std::string& tag_title) {
   if (option != "--tag") {
-    std::cerr << "ERROR: " << option << " is not a valid option\n";
-    if (command_type == CommandType::ADD) {
-      std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
-                   "\"tag title\"]\n";
-      return false;
-    }
-    if (command_type == CommandType::LIST) {
-      std::cerr << "Usage: ./ddl list [--tag \"tag title\"]\n";
-      return false;
-    }
+    return false;
   }
   if (tag_title.size() == 0) {
-    std::cerr << "ERROR: The tag title is empty\n";
-    if (command_type == CommandType::ADD) {
-      std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
-                   "\"tag title\"]\n";
-      return false;
-    }
-    if (command_type == CommandType::LIST) {
-      std::cerr << "Usage: ./ddl list [--tag \"tag title\"]\n";
-      return false;
-    }
+    return false;
   }
   if (hasInvalidCharacters(tag_title)) {
-    std::cerr << "ERROR: The tag title contains invalid characters\n";
-    if (command_type == CommandType::ADD) {
-      std::cerr << "Usage: ./ddl add \"your title\" --due yyyy-mm-dd [--tag "
-                   "\"tag title\"]\n";
-      return false;
-    }
-    if (command_type == CommandType::LIST) {
-      std::cerr << "Usage: ./ddl list [--tag \"tag title\"]\n";
-      return false;
-    }
+    return false;
   }
   return true;
 }
-}  // namespace
 
-CommandStatus ddlManager::addDDL(const std::vector<std::string>& strs) {
-  if (!checkAddCommandValidity(strs)) {
-    return CommandStatus::FAIL;
-  }
-  std::string title = strs[0];
-  std::string option1 = strs[1];
-  std::string date = strs[2];
-  if (strs.size() == 3) {
-    FileManager file_manager{};
-    std::vector<DDL> DDLs;
-    if (!file_manager.checkJsonFilePath()) {
-      std::cout << "data.json does not exist. It will be build automatically\n";
-      file_manager.createDirectory();
-    } else {
-      if (!file_manager.loadFromFileJSON(DDLs)) {
-        std::cerr << "ERROR: Fail to load the file\n";
-        return CommandStatus::FAIL;
-      }
-    }
-    int next_id = 1;
-    if (DDLs.size() != 0) {
-      next_id = DDLs[0].id_;
-      for (size_t i = 1; i < DDLs.size(); i++) {
-        if (DDLs[i].id_ > next_id) {
-          next_id = DDLs[i].id_;
-        }
-      }
-      next_id++;
-    }
-    DDLs.push_back(
-        DDL(next_id, title, getNumberDate(date), "Undetermined", false));
-    if (!file_manager.saveAllToJSON(DDLs)) {
-      std::cerr << "ERROR: Fail to add the ddl in the file\n";
-      return CommandStatus::FAIL;
-    }
-    std::cout << "The DDL is added successfully.\n";
-    std::cout << next_id << "\t" << title << "\t" << date << "\t"
-              << "Undetermined"
-              << "\t" << 0 << "\n";
-    return CommandStatus::SUCCEED;
-  } else {
-    std::string option2 = strs[3];
-    std::string tag_title = strs[4];
-    if (checkTagOptionValidity(option2, tag_title, CommandType::ADD)) {
-      FileManager file_manager{};
-      std::vector<DDL> DDLs;
-      if (!file_manager.checkJsonFilePath()) {
-        std::cout
-            << "data.json does not exist. It will be build automatically\n";
-        file_manager.createDirectory();
-      } else {
-        if (!file_manager.loadFromFileJSON(DDLs)) {
-          std::cerr << "ERROR: Fail to load the file\n";
-          return CommandStatus::FAIL;
-        }
-      }
-      int next_id = 1;
-      if (DDLs.size() != 0) {
-        next_id = DDLs[0].id_;
-        for (size_t i = 1; i < DDLs.size(); i++) {
-          if (DDLs[i].id_ > next_id) {
-            next_id = DDLs[i].id_;
-          }
-        }
-        next_id++;
-      }
-      DDLs.push_back(
-          DDL(next_id, title, getNumberDate(date), tag_title, false));
-      if (!file_manager.saveAllToJSON(DDLs)) {
-        std::cerr << "ERROR: Fail to add the ddl in the file\n";
-        return CommandStatus::FAIL;
-      }
-      std::cout << "The DDL is added successfully\n";
-      std::cout << next_id << "\t" << title << "\t" << date << "\t" << tag_title
-                << "\t" << 0 << "\n";
-      return CommandStatus::SUCCEED;
-    } else {
-      return CommandStatus::FAIL;
-    }
-  }
-}
-
-CommandStatus ddlManager::listDDL(const std::vector<std::string>& strs) {
+bool checkListCommandValidity(const std::vector<std::string>& strs) {
   if (strs.size() == 0) {
-    FileManager file_manager{};
-    if (!file_manager.checkJsonFilePath()) {
-      std::cerr
-          << "ERROR: The file does not exist. Please run add option first.\n";
-      return CommandStatus::FAIL;
-    }
-    std::vector<DDL> DDLs;
-    if (!file_manager.loadFromFileJSON(DDLs)) {
-      std::cerr << "ERROR: Fail to load the file\n";
-      return CommandStatus::FAIL;
-    }
-    Date now = fetchCurrentDate();
-    for (size_t i = 0; i < DDLs.size(); i++) {
-      std::cout << DDLs[i];
-      if (!DDLs[i].done_) {
-        if (DDLs[i].deadline_ < now) {
-          std::cout << "\t**Overdue";
-        } else if (DDLs[i].deadline_ == now) {
-          std::cout << "\t*Today";
-        } else {
-          std::cout << "\tUpcoming";
-        }
-      }
-      std::cout << "\n";
-    }
-    if (DDLs.size() == 0) {
-      std::cout << "The DDL list is empty\n";
-    }
-    return CommandStatus::SUCCEED;
-  } else if (strs.size() == 1) {
-    if (strs[0] == "--tag") {
-      std::cerr << "ERROR: Lack Param\n";
-      std::cerr << "Usage: ./ddl list [--tag \"tag title\"]\n";
-    } else {
-      std::cerr << "ERROR: Invalid Param\n";
-      std::cerr << "Usage: ./ddl list [--tag \"tag title\"]\n";
-    }
-    return CommandStatus::FAIL;
-  } else if (strs.size() == 2) {
+    return true;
+  }
+  if (strs.size() == 1) {
+    return false;
+  }
+  if (strs.size() == 2) {
     std::string option = strs[0];
     std::string tag_title = strs[1];
-    if (checkTagOptionValidity(option, tag_title, CommandType::LIST)) {
-      FileManager file_manager{};
-      if (!file_manager.checkJsonFilePath()) {
-        std::cerr
-            << "ERROR: The file does not exist. Please run add option first.\n";
-        return CommandStatus::FAIL;
-      }
-      std::vector<DDL> DDLs;
-      if (!file_manager.loadFromFileJSON(DDLs)) {
-        std::cerr << "Fail to load the file\n";
-        return CommandStatus::FAIL;
-      }
-      bool has_output = false;
-      Date now = fetchCurrentDate();
-      for (size_t i = 0; i < DDLs.size(); i++) {
-        if (DDLs[i].tagTitle_ == tag_title) {
-          std::cout << DDLs[i];
-          if (!DDLs[i].done_) {
-            if (DDLs[i].deadline_ < now) {
-              std::cout << "\t**Overdue";
-            } else if (DDLs[i].deadline_ == now) {
-              std::cout << "\t*Today";
-            } else {
-              std::cout << "\tUpcoming";
-            }
-          }
-
-          std::cout << "\n";
-          has_output = true;
-        }
-      }
-      if (!has_output) {
-        std::cout << "There is no ddls with a tag \"" << tag_title << "\"\n";
-      }
-      return CommandStatus::SUCCEED;
-    } else {
-      return CommandStatus::FAIL;
-    }
-  } else {
-    std::cerr << "ERROR: Invalid Param\n";
-    std::cerr << "Usage: ./ddl list [--tag \"tag title\"]\n";
-    return CommandStatus::FAIL;
+    return checkTagOptionValidity(option, tag_title);
   }
+  return false;
 }
 
-CommandStatus ddlManager::doneDDL(const std::vector<std::string>& strs) {
+bool checkDoneCommandValidity(const std::vector<std::string>& strs) {
   if (strs.size() != 2) {
-    std::cerr << "ERROR: Invalid Param\n";
-    std::cerr << "Usage: ./ddl done --id id\n";
-    return CommandStatus::FAIL;
+    return false;
   }
   std::string option = strs[0];
   std::string id_str = strs[1];
-
   if (option != "--id") {
-    std::cerr << "ERROR: Invalid Param\n";
-    std::cerr << "Usage: ./ddl done --id id\n";
-    return CommandStatus::FAIL;
+    return false;
+  }
+  try {
+    int id = std::stoi(id_str);
+    if (id <= 0) {
+      return false;
+    }
+  } catch (const std::invalid_argument& e) {
+    return false;
+  } catch (const std::out_of_range& e) {
+    return false;
+  }
+  return true;
+}
+
+bool checkRemoveCommandValidity(const std::vector<std::string>& strs) {
+  if (strs.size() == 0) {
+    return false;
+  }
+  if (strs.size() == 1) {
+    std::string option = strs[0];
+    if (option == "--done") {
+      return true;
+    } else {
+      return false;
+    }
+  }
+  if (strs.size() == 2) {
+    std::string option = strs[0];
+    std::string id_str = strs[1];
+    if (option != "--id") {
+      return false;
+    }
+    try {
+      int id = std::stoi(id_str);
+      if (id <= 0) {
+        return false;
+      }
+    } catch (const std::invalid_argument& e) {
+      return false;
+    } catch (const std::out_of_range& e) {
+      return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+std::optional<std::string> warnReuse(std::vector<DDL>& DDLs) {
+  std::map<int, std::vector<int>> id_reuse_checker;
+  for (size_t i = 0; i < DDLs.size(); i++) {
+    if (id_reuse_checker.find(DDLs[i].id_) != id_reuse_checker.end()) {
+      id_reuse_checker[DDLs[i].id_].push_back(static_cast<int>(i));
+    } else {
+      id_reuse_checker[DDLs[i].id_] = {static_cast<int>(i)};
+    }
+  }
+  std::string message;
+  for (const auto& c : id_reuse_checker) {
+    if (c.second.size() > 1) {
+      message += "Warning: The id " + std::to_string(c.first) +
+                 " is reused in the following objects: ";
+      for (size_t i = 0; i < c.second.size(); i++) {
+        if (i != 0) message += ", ";
+        message += std::to_string(c.second[i] + 1);
+      }
+      message += ".\n";
+    }
+  }
+  if (message.empty()) {
+    return std::nullopt;
+  } else {
+    return message;
+  }
+}
+}  // namespace
+
+CommandResult ddlManager::addDDL(const std::vector<std::string>& strs,
+                                 const WarningCallback& warnUser,
+                                 const FeedBackCallback& feedback) {
+  if (!checkAddCommandValidity(strs)) {
+    return CommandResult{CommandStatus::INVALID_PARAM,
+                         "ERROR: Invalid parameters for the add command.",
+                         {}};
+  }
+  std::string title = strs[0];
+  std::string date = strs[2];
+  std::string tag_title = "Undetermined";
+  if (strs.size() == 5) {
+    std::string option2 = strs[3];
+    tag_title = strs[4];
+    if (!checkTagOptionValidity(option2, tag_title)) {
+      return CommandResult{CommandStatus::INVALID_PARAM,
+                           "ERROR: Invalid parameters for the done command.",
+                           {}};
+    }
   }
 
-  int id = 0;
-  try {
-    id = std::stoi(id_str);
-  } catch (const std::invalid_argument& e) {
-    std::cerr << "ERROR: Invalid id\n";
-    std::cerr << "Usage: ./ddl done --id id\n";
-    return CommandStatus::FAIL;
-  } catch (const std::out_of_range& e) {
-    std::cerr << "ERROR: Invalid id\n";
-    std::cerr << "Usage: ./ddl done --id id\n";
-    return CommandStatus::FAIL;
+  FileManager file_manager{};
+  std::vector<DDL> DDLs;
+  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  if (!load_result.success) {
+    return CommandResult{CommandStatus::FILE_ERROR, load_result.error_message,
+                         load_result.warnings};
+  }
+  warnUser(warnReuse(DDLs).value_or(""));
+  int next_id = 1;
+  if (!DDLs.empty()) {
+    next_id = DDLs[0].id_;
+    for (size_t i = 1; i < DDLs.size(); i++) {
+      if (DDLs[i].id_ > next_id) {
+        next_id = DDLs[i].id_;
+      }
+    }
+    next_id++;
+  }
+  DDLs.push_back(DDL(next_id, title, getNumberDate(date), tag_title, false));
+  if (!file_manager.saveAllToJSON(DDLs)) {
+    return CommandResult{CommandStatus::FILE_ERROR, load_result.error_message,
+                         load_result.warnings};
+  }
+  feedback(std::to_string(next_id) + "\t" + title + "\t" + date + "\t" +
+           tag_title + "\t0");
+  return CommandResult{CommandStatus::SUCCEED, load_result.error_message,
+                       load_result.warnings};
+}
+
+std::optional<std::vector<DDL>> ddlManager::listDDL(
+    const std::vector<std::string>& strs, CommandResult& command_result,
+    const WarningCallback& warnUser) {
+  if (checkListCommandValidity(strs) == false) {
+    // status = CommandStatus::INVALID_PARAM;
+
+    command_result =
+        CommandResult{CommandStatus::INVALID_PARAM,
+                      "ERROR: Invalid parameters for the done command.",
+                      {}};
+    return std::nullopt;
   }
   FileManager file_manager{};
-  if (!file_manager.checkJsonFilePath()) {
-    std::cerr
-        << "ERROR: The file does not exist. Please run add option first.\n";
-    return CommandStatus::FAIL;
-  }
   std::vector<DDL> DDLs;
-  if (!file_manager.loadFromFileJSON(DDLs)) {
-    std::cerr << "ERROR: Fail to load the file\n";
-    return CommandStatus::FAIL;
+  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  if (!load_result.success) {
+    command_result = {CommandStatus::FILE_ERROR, load_result.error_message,
+                      load_result.warnings};
+    return std::nullopt;
   }
+  warnUser(warnReuse(DDLs).value_or(""));
+  if (strs.size() == 0) {
+    command_result = {CommandStatus::SUCCEED, load_result.error_message,
+                      load_result.warnings};
+    return DDLs;
+  } else {
+    std::string tag_title = strs[1];
+    command_result = {CommandStatus::SUCCEED, load_result.error_message,
+                      load_result.warnings};
+    std::vector<DDL> filtered_DDLs;
+    for (const auto& ddl : DDLs) {
+      if (ddl.tagTitle_ == tag_title) {
+        filtered_DDLs.push_back(ddl);
+      }
+    }
+    return filtered_DDLs;
+  }
+}
+
+CommandResult ddlManager::doneDDL(const std::vector<std::string>& strs) {
+  if (!checkDoneCommandValidity(strs)) {
+    return CommandResult{CommandStatus::INVALID_PARAM,
+                         "ERROR: Invalid parameters for the done command.",
+                         {}};
+  }
+  std::string id_str = strs[1];
+  int id = std::stoi(id_str);
+  FileManager file_manager{};
+  std::vector<DDL> DDLs;
+  CommandResult command_result;
+  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  if (!load_result.success) {
+    command_result = {CommandStatus::FILE_ERROR, load_result.error_message,
+                      load_result.warnings};
+    return command_result;
+  }
+  command_result.warnings = load_result.warnings;
   std::vector<int> id_reuse_checker;
   for (size_t i = 0; i < DDLs.size(); i++) {
     if (DDLs[i].id_ == id) {
@@ -335,125 +268,67 @@ CommandStatus ddlManager::doneDDL(const std::vector<std::string>& strs) {
     }
   }
   if (id_reuse_checker.size() > 1) {
-    std::cerr << "Since the id " << id
-              << " is reused in the file, the \"done\" command is refused\n";
-    return CommandStatus::FAIL;
+    command_result.status = CommandStatus::ID_REUSED;
+    command_result.error_message =
+        "ERROR: The id " + std::to_string(id) + " is reused in the file.";
+    return command_result;
   }
   if (id_reuse_checker.size() == 0) {
-    std::cerr << "ERROR: The id " << id << " does not exist\n";
-    return CommandStatus::FAIL;
+    command_result.status = CommandStatus::NOT_FOUND;
+    command_result.error_message =
+        "ERROR: The id " + std::to_string(id) + " is not found in the file.";
+    return command_result;
   }
   if (DDLs[id_reuse_checker[0]].done_) {
-    std::cerr << "The DDL with id " << id << " is already done\n";
-    return CommandStatus::FAIL;
+    command_result.status = CommandStatus::ALREADY_DONE;
+    command_result.error_message =
+        "ERROR: The DDL with the specified id is already done.";
+    return command_result;
   }
   DDLs[id_reuse_checker[0]].done_ = true;
 
   if (!file_manager.saveAllToJSON(DDLs)) {
-    std::cerr << "Fail to save the file\n";
-    return CommandStatus::FAIL;
+    command_result.status = CommandStatus::FILE_ERROR;
+    command_result.error_message = "ERROR: Failed to save the file.";
+    return command_result;
   }
-  std::cout << "The DDL with id " << id << " is marked as done successfully\n";
-  return CommandStatus::SUCCEED;
+  command_result.status = CommandStatus::SUCCEED;
+  return command_result;
 }
 
-CommandStatus ddlManager::removeDDL(const std::vector<std::string>& strs) {
-  if (strs.size() > 2) {
-    std::cerr << "ERROR: Invalid Param\n";
-    std::cerr << "Usage: ./ddl remove --id id\n";
-    std::cerr << "or: ./ddl remove --done\n";
-    return CommandStatus::FAIL;
+CommandResult ddlManager::removeDDL(const std::vector<std::string>& strs,
+                                    const ConfirmCallback& askUserConfirm) {
+  if (!checkRemoveCommandValidity(strs)) {
+    return CommandResult{CommandStatus::INVALID_PARAM,
+                         "ERROR: Invalid parameters for the remove command.",
+                         {}};
   }
-  if (strs.size() == 0) {
-    std::cerr << "ERROR: Lack Param\n";
-    std::cerr << "Usage: ./ddl remove --id id\n";
-    std::cerr << "or: ./ddl remove --done\n";
-    return CommandStatus::FAIL;
+  FileManager file_manager{};
+  std::vector<DDL> DDLs;
+  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  CommandResult command_result;
+  if (!load_result.success) {
+    command_result = {CommandStatus::FILE_ERROR, load_result.error_message,
+                      load_result.warnings};
+    return command_result;
   }
-  if (strs.size() == 1) {
-    if (strs[0] == "--id") {
-      std::cerr << "ERROR: Lack Param\n";
-      std::cerr << "Usage: ./ddl remove --id id\n";
-      std::cerr << "or: ./ddl remove --done\n";
-      return CommandStatus::FAIL;
-    }
-    if (strs[0] != "--done") {
-      std::cerr << "ERROR: Invalid Param\n";
-      std::cerr << "Usage: ./ddl remove --id id\n";
-      std::cerr << "or: ./ddl remove --done\n";
-      return CommandStatus::FAIL;
-    }
-    if (strs[0] == "--done") {
-      FileManager file_manager{};
-      if (!file_manager.checkJsonFilePath()) {
-        std::cerr
-            << "ERROR: The file does not exist. Please run add option first.\n";
-        return CommandStatus::FAIL;
-      }
-      std::vector<DDL> DDLs;
-      if (!file_manager.loadFromFileJSON(DDLs)) {
-        std::cerr << "ERROR: Fail to load the file\n";
-        return CommandStatus::FAIL;
-      }
-      if (DDLs.size() == 0) {
-        std::cout << "Nothing to remove. The DDL list is empty\n";
-        return CommandStatus::SUCCEED;
-      }
-      bool has_done = false;
-      for (size_t i = 0; i < DDLs.size(); i++) {
-        if (DDLs[i].done_) {
-          DDLs.erase(DDLs.begin() + i);
-          i--;
-          has_done = true;
-        }
-      }
-      if (!file_manager.saveAllToJSON(DDLs)) {
-        std::cerr << "Fail to save the file\n";
-        return CommandStatus::FAIL;
-      }
-      if (has_done) {
-        std::cout << "All the done DDLs are removed successfully\n";
-        return CommandStatus::SUCCEED;
-      } else {
-        std::cout << "There is no done DDLs to remove\n";
-        return CommandStatus::SUCCEED;
+  command_result.warnings = load_result.warnings;
+  if (strs.size() == 1) {  // --done
+    for (size_t i = 0; i < DDLs.size(); i++) {
+      if (DDLs[i].done_) {
+        DDLs.erase(DDLs.begin() + i);
+        i--;
       }
     }
-  }
-  if (strs.size() == 2) {
-    std::string option = strs[0];
-    std::string id_str = strs[1];
-    if (option != "--id") {
-      std::cerr << "ERROR: Invalid Param\n";
-      std::cerr << "Usage: ./ddl remove --id id\n";
-      std::cerr << "or: ./ddl remove --done\n";
-      return CommandStatus::FAIL;
+    if (!file_manager.saveAllToJSON(DDLs)) {
+      command_result.status = CommandStatus::FILE_ERROR;
+      command_result.error_message = "ERROR: Fail to save the file.";
+      return command_result;
     }
-    int id = 0;
-    try {
-      id = std::stoi(id_str);
-    } catch (const std::invalid_argument& e) {
-      std::cerr << "ERROR: Invalid id\n";
-      std::cerr << "Usage: ./ddl remove --id id\n";
-      std::cerr << "or: ./ddl remove --done\n";
-      return CommandStatus::FAIL;
-    } catch (const std::out_of_range& e) {
-      std::cerr << "ERROR: Invalid id\n";
-      std::cerr << "Usage: ./ddl remove --id id\n";
-      std::cerr << "or: ./ddl remove --done\n";
-      return CommandStatus::FAIL;
-    }
-    FileManager file_manager{};
-    if (!file_manager.checkJsonFilePath()) {
-      std::cerr
-          << "ERROR: The file does not exist. Please run add option first.\n";
-      return CommandStatus::FAIL;
-    }
-    std::vector<DDL> DDLs;
-    if (!file_manager.loadFromFileJSON(DDLs)) {
-      std::cerr << "ERROR: Fail to load the file\n";
-      return CommandStatus::FAIL;
-    }
+    command_result = {CommandStatus::SUCCEED, "", load_result.warnings};
+    return command_result;
+  } else {  // --id id
+    int id = std::stoi(strs[1]);
     std::vector<int> id_reuse_checker;
     for (size_t i = 0; i < DDLs.size(); i++) {
       if (DDLs[i].id_ == id) {
@@ -461,47 +336,41 @@ CommandStatus ddlManager::removeDDL(const std::vector<std::string>& strs) {
       }
     }
     if (id_reuse_checker.size() > 1) {
-      std::cerr
-          << "Since the id " << id
-          << " is reused in the file, the \"remove\" command is refused\n";
-      return CommandStatus::FAIL;
+      command_result.status = CommandStatus::ID_REUSED;
+      command_result.error_message =
+          "ERROR: The id " + std::to_string(id) + " is reused in the file.";
+      return command_result;
     }
     if (id_reuse_checker.size() == 0) {
-      std::cerr << "ERROR: The id " << id << " does not exist\n";
-      return CommandStatus::FAIL;
+      command_result.status = CommandStatus::NOT_FOUND;
+      command_result.error_message =
+          "ERROR: The id " + std::to_string(id) + " is not found in the file.";
+      return command_result;
     }
     if (DDLs[id_reuse_checker[0]].done_) {
-      DDL tmp = DDLs[id_reuse_checker[0]];
       DDLs.erase(DDLs.begin() + id_reuse_checker[0]);
       if (!file_manager.saveAllToJSON(DDLs)) {
-        std::cerr << "Fail to save the file. The remove is cancelled.\n";
-        DDLs.insert(DDLs.begin() + id_reuse_checker[0], tmp);
-        return CommandStatus::FAIL;
+        command_result.status = CommandStatus::FILE_ERROR;
+        command_result.error_message = "ERROR: Fail to save the file.";
+        return command_result;
       }
-      std::cout << "The DDL with id " << id << " is removed successfully\n";
-      return CommandStatus::SUCCEED;
+      command_result.status = CommandStatus::SUCCEED;
+      return command_result;
     } else {
-      std::cout << "The DDL with id " << id
-                << " is not done yet. Are you sure to remove it? (y/n)\n";
-      std::string answer;
-      std::cin >> answer;
-      if (answer == "y" || answer == "Y") {
-        DDL tmp = DDLs[id_reuse_checker[0]];
-        DDLs.erase(DDLs.begin() + id_reuse_checker[0]);
-        if (!file_manager.saveAllToJSON(DDLs)) {
-          std::cerr << "Fail to save the file. The remove is cancelled.\n";
-          DDLs.insert(DDLs.begin() + id_reuse_checker[0], tmp);
-          return CommandStatus::FAIL;
-        }
-        std::cout << "The DDL with id " << id << " is removed successfully\n";
-        return CommandStatus::SUCCEED;
+      if (!askUserConfirm("The DDL with the specified id is not done. Are you "
+                          "sure to remove it?")) {
+        command_result.status = CommandStatus::CANCELED;
+        command_result.error_message = "ERROR: The operation is canceled.";
+        return command_result;
       }
-      std::cout << "The remove is cancelled\n";
-      return CommandStatus::SUCCEED;
+      DDLs.erase(DDLs.begin() + id_reuse_checker[0]);
+      if (!file_manager.saveAllToJSON(DDLs)) {
+        command_result.status = CommandStatus::FILE_ERROR;
+        command_result.error_message = "ERROR: Fail to save the file.";
+        return command_result;
+      }
+      command_result.status = CommandStatus::SUCCEED;
+      return command_result;
     }
   }
-  std::cerr << "ERROR: Invalid Param\n";
-  std::cerr << "Usage: ./ddl remove --id id\n";
-  std::cerr << "or: ./ddl remove --done\n";
-  return CommandStatus::FAIL;
 }

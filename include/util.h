@@ -1,9 +1,10 @@
 #pragma once
+
 #include <ostream>
 #include <string>
 #include <tuple>
 
-enum class Os { Windows, Linux };
+#include "Types.h"
 
 constexpr Os currentOs() noexcept {
 #if defined(_WIN32)
@@ -93,3 +94,4 @@ Date getNumberDate(const std::string& date);
 bool checkDate(const std::string& date);
 
 bool hasInvalidCharacters(const std::string& str);
+Date fetchCurrentDate();

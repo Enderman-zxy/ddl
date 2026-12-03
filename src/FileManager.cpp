@@ -1,7 +1,6 @@
 #include "../include/FileManager.h"
 
-#include <stddef.h>
-
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -50,7 +49,7 @@ bool FileManager::checkTsvFilePath() {
   return false;
 }
 
-// 检查文件中的一行
+// 检查TSV文件中的一行
 bool FileManager::checkLine(const std::vector<std::string>& strs) {
   if (strs.size() != 5) {
     return false;
@@ -76,66 +75,65 @@ bool FileManager::checkLine(const std::vector<std::string>& strs) {
   return true;
 }
 
-/**
- * @brief 读取data.json并检查id复用问题
- * @return DDL
- */
-bool FileManager::loadFromFileJSON(std::vector<DDL>& out) {
+FileLoadResult FileManager::loadFromFileJSON(std::vector<DDL>& out) {
   std::ifstream json_data(path_, std::ios::in);
+  FileLoadResult result;
   if (!json_data) {
-    std::cerr << "ERROR: Fail to open the file: " << path_ << "\n";
-    return false;
+    result.success = false;
+    result.error_message =
+        "ERROR: Fail to open the JSON file: " + path_.string() + "\n";
+    return result;
   }
   nlohmann::json data;
-  try {
-    json_data >> data;
-  } catch (const nlohmann::json::parse_error& e) {
-    std::cerr << "ERROR: Fail to parse the JSON file: " << path_ << "\n";
-    return false;
-  }
-  if (!data.is_array()) {
-    std::cerr << "ERROR: The JSON file is not an array: " << path_ << "\n";
-  }
+  json_data >> data;
   std::map<int, std::vector<int>> reuse_checker;
   bool reused = false;
   int object_count = 0;
   for (const auto& item : data) {
     if (!item.is_object()) {
-      std::cerr << "ERROR: The JSON file contains a non-object item: " << path_
-                << "\n";
-      return false;
+      // warn and skip this item
+      result.warnings.push_back("Warning: The JSON item at index " +
+                                std::to_string(object_count) +
+                                " is not an object. It is skipped.");
     }
     if (!item.contains("id") || !item.contains("title") ||
         !item.contains("deadline") || !item.contains("tagTitle") ||
         !item.contains("done")) {
-      std::cerr
-          << "ERROR: The JSON object is missing required fields in object "
-          << object_count << " of " << path_ << "\n";
-      return false;
+      result.warnings.push_back("Warning: The JSON object at index " +
+                                std::to_string(object_count) +
+                                " is missing required fields. It is skipped.");
+      object_count++;
+      continue;
     }
     int id = 0;
     try {
       id = item.at("id").get<int>();
     } catch (const nlohmann::json::type_error& e) {
-      std::cerr << "ERROR: The 'id' field is not an integer in object "
-                << object_count << " of " << path_ << "\n";
-      return false;
+      result.warnings.push_back(
+          "Warning: The 'id' field is not an integer in object " +
+          std::to_string(object_count) + ". It is skipped.");
+      object_count++;
+      continue;
     }
     std::string title = item.at("title").get<std::string>();
     std::string date = item.at("deadline").get<std::string>();
     if (!checkDate(date)) {
-      std::cerr << "ERROR: The 'deadline' field is not a valid date in object "
-                << object_count << " of " << path_ << "\n";
-      return false;
+      result.warnings.push_back(
+          "Warning: The 'deadline' field is not a valid date in object " +
+          std::to_string(object_count) + ". It is skipped.");
+      object_count++;
+      continue;
     }
     std::string tagTitle = item.at("tagTitle").get<std::string>();
     bool done = false;
     try {
       done = item.at("done").get<bool>();
     } catch (const nlohmann::json::type_error& e) {
-      std::cerr << "ERROR: The 'done' field is not a boolean in object "
-                << object_count << " of " << path_ << "\n";
-      return false;
+      result.warnings.push_back(
+          "Warning: The 'done' field is not a boolean in object " +
+          std::to_string(object_count) + ". It is skipped.");
+      object_count++;
+      continue;
     }
     if (reuse_checker.find(id) != reuse_checker.end()) {
       reuse_checker[id].push_back(object_count);
@@ -144,12 +142,21 @@ bool FileManager::loadFromFileJSON(std::vector<DDL>& out) {
     }
     for (const auto& c : reuse_checker) {
       if (c.second.size() > 1) {
-        std::cout << "Warning: The id " << c.first << " is reused in object ";
+        // std::cout << "Warning: The id " << c.first << " is reused in object
+        // "; for (size_t i = 0; i < c.second.size(); i++) {
+        //   if (i != 0) std::cout << ", ";
+        //   std::cout << c.second[i];
+        // }
+        // std::cout << "\n";
+        // reused = true;
+        std::string warning_message = "Warning: The id " +
+                                      std::to_string(c.first) +
+                                      " is reused in object ";
         for (size_t i = 0; i < c.second.size(); i++) {
-          if (i != 0) std::cout << ", ";
-          std::cout << c.second[i];
+          if (i != 0) warning_message += ", ";
+          warning_message += std::to_string(c.second[i]);
         }
-        std::cout << "\n";
+        result.warnings.push_back(warning_message);
         reused = true;
       }
     }
@@ -157,20 +164,26 @@ bool FileManager::loadFromFileJSON(std::vector<DDL>& out) {
     object_count++;
   }
   if (reused == true) {
-    std::cout << "If you want to change the id, please change the file in "
-              << getJsonFilePath() << " by yourself.\n";
+    result.warnings.push_back(
+        "If you want to change the id, please change the file in " +
+        path_.string() + " by yourself.");
   }
-  return true;
+  result.success = true;
+  return result;
 }
 
 /**
  * @brief 读取data.tsv并检查id复用问题
  * @return DDL
  */
-bool FileManager::loadFromFileTSV(std::vector<DDL>& out) {
+FileLoadResult FileManager::loadFromFileTSV(std::vector<DDL>& out) {
   std::fstream tsv_data(tsv_path_, std::ios::in);
+  FileLoadResult result;
   if (!tsv_data) {
-    return false;
+    result.success = false;
+    result.error_message =
+        "ERROR: Fail to open the TSV file: " + tsv_path_.string() + "\n";
+    return result;
   }
   // std::vector<DDL> DDLs;
   std::string line;
@@ -187,8 +200,9 @@ bool FileManager::loadFromFileTSV(std::vector<DDL>& out) {
       try {
         id = std::stoi(fields[0]);
       } catch (const std::out_of_range& e) {
-        std::cout << "The line " << line_number
-                  << " is error. The id is out of range. It is skipped.\n";
+        result.warnings.push_back("Warning: The id in line " +
+                                  std::to_string(line_number) +
+                                  " is out of range. It is skipped.");
         line_number++;
         continue;
       }
@@ -200,32 +214,44 @@ bool FileManager::loadFromFileTSV(std::vector<DDL>& out) {
       out.push_back(DDL(id, fields[1], getNumberDate(fields[2]), fields[3],
                         fields[4] == "1"));
     } else {
-      std::cout << "The line " << line_number << " is error. It is skipped.\n";
+      result.warnings.push_back("Warning: The line " +
+                                std::to_string(line_number) +
+                                " is invalid. It is skipped.");
     }
     line_number++;
   }
   bool reused = false;
   for (const auto& c : reuse_checker) {
     if (c.second.size() > 1) {
-      std::cout << "Warning: The id " << c.first << " is reused in line ";
+      // std::cout << "Warning: The id " << c.first << " is reused in line ";
+      // for (size_t i = 0; i < c.second.size(); i++) {
+      //   if (i != 0) std::cout << ", ";
+      //   std::cout << c.second[i];
+      // }
+      // std::cout << "\n";
+      std::string warning_message = "Warning: The id " +
+                                    std::to_string(c.first) +
+                                    " is reused in line ";
       for (size_t i = 0; i < c.second.size(); i++) {
-        if (i != 0) std::cout << ", ";
-        std::cout << c.second[i];
+        if (i != 0) warning_message += ", ";
+        warning_message += std::to_string(c.second[i]);
       }
-      std::cout << "\n";
+      result.warnings.push_back(warning_message);
       reused = true;
     }
   }
   if (reused == true) {
-    std::cout << "If you want to change the id, please change the file in "
-              << getJsonFilePath() << " by yourself.\n";
+    result.warnings.push_back(
+        "If you want to change the id, please change the file in " +
+        tsv_path_.string() + " by yourself.");
   }
-  return true;
+  result.success = true;
+  return result;
 }
 
 bool FileManager::loadTsvToJson(std::vector<DDL>& transfer) {
   std::cout << "data.tsv exists. It will be loaded and saved to data.json\n";
-  if (!loadFromFileTSV(transfer)) {
+  if (!loadFromFileTSV(transfer).success) {
     std::cerr << "ERROR: Fail to load the file\n";
     return false;
   }
@@ -302,4 +328,31 @@ bool FileManager::saveAllToJSON(const std::vector<DDL>& DDLs) {
     throw std::runtime_error("Failed to rename file: " + ec.message());
   }
   return true;
+}
+
+FileLoadResult FileManager::loadOrCreate(std::vector<DDL>& out) {
+  FileLoadResult result = {false, "", {}};
+  if (!checkJsonFilePath()) {
+    result.warnings.push_back("Warning: The JSON file does not exist. It will be created.");
+    if (!createDirectory()) {
+      result.error_message = "ERROR: Fail to create the directory for the JSON file.";
+      result.success = false;
+      return result;
+    }
+    if (!saveAllToJSON(out)) {
+      result.error_message = "ERROR: Fail to create the JSON file.";
+      result.success = false;
+      return result;
+    }
+  }
+  FileLoadResult load_result = loadFromFileJSON(out);
+  if (!load_result.success) {
+    result.success = false;
+    result.error_message = load_result.error_message;
+    result.warnings.insert(result.warnings.end(), load_result.warnings.begin(), load_result.warnings.end());
+    return result;
+  }
+  result.success = true;
+  result.warnings.insert(result.warnings.end(), load_result.warnings.begin(), load_result.warnings.end());
+  return result;
 }

@@ -1,22 +1,29 @@
 #pragma once
 
+#include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "Types.h"
+#include "util.h"
 
-enum class CommandStatus { SUCCEED, FAIL };
-enum class CommandType { ADD, LIST, DONE };
+using ConfirmCallback = std::function<bool(const std::string&)>;
+using WarningCallback = std::function<void(const std::string&)>;
+using FeedBackCallback = std::function<void(const std::string&)>;
 
 class ddlManager {
  public:
   ddlManager() = default;
-  CommandStatus addDDL(const std::vector<std::string>& strs);
-  CommandStatus listDDL(const std::vector<std::string>& strs);
-  CommandStatus doneDDL(const std::vector<std::string>& strs);
-  CommandStatus removeDDL(const std::vector<std::string>& strs);
+  CommandResult addDDL(const std::vector<std::string>& strs,
+                       const WarningCallback& warnUser, const FeedBackCallback& feedback);
+  std::optional<std::vector<DDL>> listDDL(const std::vector<std::string>& strs,
+                                          CommandResult& command_result, const WarningCallback& warnUser);
+  CommandResult doneDDL(const std::vector<std::string>& strs);
+  CommandResult removeDDL(const std::vector<std::string>& strs,
+                          const ConfirmCallback& askUserConfirm);
+
  private:
-  
-  
 };
 
 /*
@@ -26,7 +33,7 @@ list [--tag "tag_title"]
 
 done --id id
 
-remove --id id 
+remove --id id
 should vertify whether the ddl is done, if not, should ask the user to confirm.
 remove --done
 */

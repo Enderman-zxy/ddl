@@ -1,7 +1,19 @@
 #include "../include/util.h"
 
-#include <cstdlib>
+#include <ctime>
 #include <stdexcept>
+
+namespace {
+std::tm local_tm(std::time_t t = std::time(nullptr)) {
+  std::tm tm{};
+#if defined(_WIN32)
+  localtime_s(&tm, &t);
+#else
+  localtime_r(&t, &tm);
+#endif
+  return tm;
+}
+}  // namespace
 
 /**
  * @brief 把日期由字符串转换为年月日
@@ -62,4 +74,12 @@ bool hasInvalidCharacters(const std::string& str) {
     }
   }
   return false;
+}
+
+Date fetchCurrentDate() {
+  std::tm tm = local_tm();
+  int year = tm.tm_year + 1900;
+  int month = tm.tm_mon + 1;
+  int day = tm.tm_mday;
+  return Date(year, month, day);
 }

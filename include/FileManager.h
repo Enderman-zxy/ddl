@@ -6,9 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "Types.h"
 #include "util.h"
-
-enum class FileStatus { EMPTY, NO, LF, CRLF };
 
 class FileManager {
  public:
@@ -18,12 +17,13 @@ class FileManager {
     tsv_path_ = getTsvFilePath();
   };
 
+  FileLoadResult loadOrCreate(std::vector<DDL>& out);
   bool checkJsonFilePath();
   bool checkTsvFilePath();
-  bool loadFromFileTSV(std::vector<DDL>& out);
+  FileLoadResult loadFromFileTSV(std::vector<DDL>& out);
   bool createDirectory();
   bool saveAllToJSON(const std::vector<DDL>& DDLs);
-  bool loadFromFileJSON(std::vector<DDL>& out);
+  FileLoadResult loadFromFileJSON(std::vector<DDL>& out);
   bool loadTsvToJson(std::vector<DDL>& transfer);
   bool renameTsvToBak();
 
