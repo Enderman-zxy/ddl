@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <system_error>
 
 #include "../include/FileManager.h"
 #include "../include/InteractionManager.h"
@@ -54,7 +55,15 @@ bool handleTsvToJsonMigration(InteractionManager& interaction_manager,
           CommandStatus::FILE_ERROR, "Failed to save the JSON file.", {}});
       return false;
     }
-    file_manager.renameTsvToBak();
+    if (file_manager.renameTsvToBak()) {
+      interaction_manager.printError(CommandResult{CommandStatus::FILE_ERROR,
+                                                   "Failed to rename the TSV "
+                                                   "file to .bak.",
+                                                   {}});
+      return false;
+    }
+    interaction_manager.printMessage(
+        "Migration from TSV to JSON completed successfully.");
     return true;
   }
 }

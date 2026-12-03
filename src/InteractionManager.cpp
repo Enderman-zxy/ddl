@@ -47,11 +47,11 @@ void InteractionManager::printError(CommandResult command_result) {
   }
 }
 
-void InteractionManager::printMessage(std::string& message) {
+void InteractionManager::printMessage(const std::string& message) {
   if (message != "") std::cout << message << "\n";
 }
 
-void InteractionManager::printWarning(std::string& message) {
+void InteractionManager::printWarning(const std::string& message) {
   if (message != "") std::cerr << message << "\n";
 }
 
@@ -78,7 +78,7 @@ void InteractionManager::printDDLList(const std::vector<DDL>& DDLs,
   }
 }
 
-bool InteractionManager::askUserConfirm(std::string message) {
+bool InteractionManager::askUserConfirm(const std::string message) {
   std::cout << message << " (y/n): ";
   std::string input;
   std::getline(std::cin, input);

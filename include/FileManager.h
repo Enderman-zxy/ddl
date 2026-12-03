@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "Types.h"
@@ -25,7 +26,7 @@ class FileManager {
   bool saveAllToJSON(const std::vector<DDL>& DDLs);
   FileLoadResult loadFromFileJSON(std::vector<DDL>& out);
   bool loadTsvToJson(std::vector<DDL>& transfer);
-  bool renameTsvToBak();
+  std::error_code renameTsvToBak();
 
  private:
   std::filesystem::path path_;

@@ -3,6 +3,7 @@
 #include <ostream>
 #include <string>
 #include <tuple>
+#include <iomanip>
 
 #include "Types.h"
 
@@ -32,24 +33,8 @@ struct Date {
 };
 
 inline std::ostream& operator<<(std::ostream& os, const Date& T) {
-  if (T.year_ < 10)
-    os << "000" << T.year_ << "-";
-  else if (T.year_ < 100)
-    os << "00" << T.year_ << "-";
-  else if (T.year_ < 1000)
-    os << "0" << T.year_ << "-";
-  else
-    os << T.year_ << "-";
-
-  if (T.month_ < 10)
-    os << "0" << T.month_ << "-";
-  else
-    os << T.month_ << "-";
-
-  if (T.mday_ < 10)
-    os << "0" << T.mday_;
-  else
-    os << T.mday_;
+  os << std::setfill('0') << std::setw(4) << T.year_ << "-"
+     << std::setw(2) << T.month_ << "-" << std::setw(2) << T.mday_;
   return os;
 }
 

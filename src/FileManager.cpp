@@ -3,11 +3,12 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
-#include <iostream>
+#include <sstream>
 #include <map>
 #include <stdexcept>
 #include <system_error>
 #include <utility>
+#include <iomanip>
 
 #include "../include/Types.h"
 #include "../include/util.h"
@@ -249,17 +250,13 @@ FileLoadResult FileManager::loadFromFileTSV(std::vector<DDL>& out) {
   return result;
 }
 
-bool FileManager::renameTsvToBak() {
+std::error_code FileManager::renameTsvToBak() {
   std::filesystem::path tsvFilePath(tsv_path_);
   std::filesystem::path bakFilePath = tsvFilePath;
   bakFilePath += ".bak";
   std::error_code ec;
   std::filesystem::rename(tsvFilePath, bakFilePath, ec);
-  if (ec) {
-    std::cerr << "ERROR: Fail to rename the file: " << ec.message() << "\n";
-    return false;
-  }
-  return true;
+  return ec;
 }
 
 bool FileManager::createDirectory() {
@@ -276,31 +273,18 @@ bool FileManager::saveAllToJSON(const std::vector<DDL>& DDLs) {
   {
     std::ofstream out(filePath, std::ios::out | std::ios::trunc);
     if (!out) {
-      throw std::runtime_error("Failed to open file: " + filePath.string());
+      return false;
     }
     nlohmann::json data = nlohmann::json::array();
     for (const auto& ddl : DDLs) {
       nlohmann::json item;
       item["id"] = ddl.id_;
       item["title"] = ddl.title_;
-      std::string deadline_str = "";
-      if (ddl.deadline_.year_ < 10) {
-        deadline_str += "000";
-      } else if (ddl.deadline_.year_ < 100) {
-        deadline_str += "00";
-      } else if (ddl.deadline_.year_ < 1000) {
-        deadline_str += "0";
-      }
-      deadline_str += std::to_string(ddl.deadline_.year_) + "-";
-      if (ddl.deadline_.month_ < 10) {
-        deadline_str += "0";
-      }
-      deadline_str += std::to_string(ddl.deadline_.month_) + "-";
-      if (ddl.deadline_.mday_ < 10) {
-        deadline_str += "0";
-      }
-      deadline_str += std::to_string(ddl.deadline_.mday_);
-      item["deadline"] = deadline_str;
+      std::ostringstream oss;
+      oss << std::setfill('0') << std::setw(4) << ddl.deadline_.year_ << "-"
+          << std::setw(2) << ddl.deadline_.month_ << "-"
+          << std::setw(2) << ddl.deadline_.mday_;
+      item["deadline"] = oss.str();
       item["tagTitle"] = ddl.tagTitle_;
       item["done"] = ddl.done_;
       data.push_back(item);
@@ -312,7 +296,7 @@ bool FileManager::saveAllToJSON(const std::vector<DDL>& DDLs) {
   std::error_code ec;
   std::filesystem::rename(filePath, path_, ec);
   if (ec) {
-    throw std::runtime_error("Failed to rename file: " + ec.message());
+    return false;
   }
   return true;
 }

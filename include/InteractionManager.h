@@ -8,10 +8,10 @@ struct DDL;
 class InteractionManager {
  public:
   void printHelp();
-  void printError(CommandResult command_result);
-  void printMessage(std::string& message);
+  void printError(const CommandResult command_result);
+  void printMessage(const std::string& message);
   void printDDLList(const std::vector<DDL>& DDLs, std::string tagTitle);
-  bool askUserConfirm(std::string message);
-  void printWarning(std::string& message);
+  bool askUserConfirm(const std::string message);
+  void printWarning(const std::string& message);
   MigrationAction askUserMigrationAction();
 };
