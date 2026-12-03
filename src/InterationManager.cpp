@@ -1,6 +1,11 @@
 #include "../include/InterationManager.h"
 
+#include <stddef.h>
+
 #include <iostream>
+
+#include "../include/Types.h"
+#include "../include/util.h"
 
 void InteractionManager::printHelp() {
   std::cout << "Usage in Linux: ./ddl <add|list|done|remove>\n";

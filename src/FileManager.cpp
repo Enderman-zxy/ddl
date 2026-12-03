@@ -9,6 +9,7 @@
 #include <system_error>
 #include <utility>
 
+#include "../include/Types.h"
 #include "../include/util.h"
 #include "../third_party/nlohmann/json.hpp"
 
@@ -229,9 +230,8 @@ FileLoadResult FileManager::loadFromFileTSV(std::vector<DDL>& out) {
       //   std::cout << c.second[i];
       // }
       // std::cout << "\n";
-      std::string warning_message = "Warning: The id " +
-                                    std::to_string(c.first) +
-                                    " is reused in line ";
+      std::string warning_message =
+          "Warning: The id " + std::to_string(c.first) + " is reused in line ";
       for (size_t i = 0; i < c.second.size(); i++) {
         if (i != 0) warning_message += ", ";
         warning_message += std::to_string(c.second[i]);
@@ -333,9 +333,11 @@ bool FileManager::saveAllToJSON(const std::vector<DDL>& DDLs) {
 FileLoadResult FileManager::loadOrCreate(std::vector<DDL>& out) {
   FileLoadResult result = {false, "", {}};
   if (!checkJsonFilePath()) {
-    result.warnings.push_back("Warning: The JSON file does not exist. It will be created.");
+    result.warnings.push_back(
+        "Warning: The JSON file does not exist. It will be created.");
     if (!createDirectory()) {
-      result.error_message = "ERROR: Fail to create the directory for the JSON file.";
+      result.error_message =
+          "ERROR: Fail to create the directory for the JSON file.";
       result.success = false;
       return result;
     }
@@ -349,10 +351,12 @@ FileLoadResult FileManager::loadOrCreate(std::vector<DDL>& out) {
   if (!load_result.success) {
     result.success = false;
     result.error_message = load_result.error_message;
-    result.warnings.insert(result.warnings.end(), load_result.warnings.begin(), load_result.warnings.end());
+    result.warnings.insert(result.warnings.end(), load_result.warnings.begin(),
+                           load_result.warnings.end());
     return result;
   }
   result.success = true;
-  result.warnings.insert(result.warnings.end(), load_result.warnings.begin(), load_result.warnings.end());
+  result.warnings.insert(result.warnings.end(), load_result.warnings.begin(),
+                         load_result.warnings.end());
   return result;
 }

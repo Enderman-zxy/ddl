@@ -2,8 +2,8 @@
 #include <string>
 #include <vector>
 
-#include "Types.h"
-#include "util.h"
+struct DDL;
+struct CommandResult;
 
 class InteractionManager {
  public:
