@@ -1,4 +1,8 @@
 # DDL Manager
+
+[English](README.md) |
+[简体中文](README.zh-CN.md)
+
 A simple command line tool to manage your DDLs (Deadlines).
 
 [![build](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml/badge.svg)](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml)
