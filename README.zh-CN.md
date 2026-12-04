@@ -1,7 +1,6 @@
 # DDL(Deadline) 管理器
 
-[English](README.md) |
-[简体中文](README.zh-CN.md)
+[English](README.md) | 简体中文
 
 一个简单的命令行工具，用于管理你的 DDL（Deadline）
 
