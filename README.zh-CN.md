@@ -1,6 +1,8 @@
 # DDL(Deadline) 管理器
 一个简单的命令行工具，用于管理你的 DDL（Deadline）
+
 [![build](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml/badge.svg)](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml)
+
 ⚠️ **注意** : 目前 Windows 端不支持中文，所以请不要在 DDL 的标题或标签中使用中文，否则程序可能会崩溃。欢迎提交 pull request 来添加中文支持。感谢你的贡献。
 
 ## 下载
