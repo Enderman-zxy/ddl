@@ -8,12 +8,14 @@
 #include "../include/util.h"
 
 namespace {
-enum class Color { RED, YELLOW, BLUE, GREEN, MAGENTA, GRAY, RESET };
+enum class Color { RED, ORANGE, YELLOW, BLUE, GREEN, MAGENTA, GRAY, RESET };
 
 inline std::ostream& operator<<(std::ostream& os, Color color) {
   switch (color) {
     case Color::RED:
       return os << "\033[31m";
+    case Color::ORANGE:
+      return os << "\033[38;5;208m";
     case Color::YELLOW:
       return os << "\033[33m";
     case Color::BLUE:
@@ -44,7 +46,7 @@ void InteractionManager::printHelp() {
   std::cout << "remove --done\n";
 }
 
-void InteractionManager::printError(CommandResult command_result) {
+void InteractionManager::printError(const CommandResult& command_result) {
   if (command_result.error_message != "") {
     std::cerr << Color::RED << command_result.error_message << Color::RESET
               << "\n";
@@ -111,10 +113,10 @@ void InteractionManager::printDDLList(const std::vector<DDL>& DDLs,
           std::cout << Color::MAGENTA << DDLs[i] << "\t**Overdue"
                     << Color::RESET << "\n";
         } else if (DDLs[i].deadline_ == now) {
-          std::cout << Color::GREEN << DDLs[i] << "\t*Today" << Color::RESET
+          std::cout << Color::ORANGE << DDLs[i] << "\t*Today" << Color::RESET
                     << "\n";
         } else {
-          std::cout << Color::BLUE << DDLs[i] << "\tUpcoming" << Color::RESET << "\n";
+          std::cout << Color::GREEN << DDLs[i] << "\tUpcoming" << Color::RESET << "\n";
         }
       }
     }
@@ -124,7 +126,7 @@ void InteractionManager::printDDLList(const std::vector<DDL>& DDLs,
   }
 }
 
-bool InteractionManager::askUserConfirm(const std::string message) {
+bool InteractionManager::askUserConfirm(const std::string& message) {
   std::cout << message << " (y/n): ";
   std::string input;
   std::getline(std::cin, input);

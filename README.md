@@ -3,7 +3,7 @@ A simple command line tool to manage your DDLs (Deadlines).
 
 [![build](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml/badge.svg)](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml)
 
-**Note** : Chinese is not supported yet, so don't use Chinese in the title or tag of the DDLs, otherwise the program may crash. Welcome to submit a pull request to add Chinese support. Thank you for your contribution.
+⚠️ **Note** : Chinese is not supported in Windows yet, so don't use Chinese in the title or tag of the DDLs, otherwise the program may crash. Welcome to submit a pull request to add Chinese support. Thank you for your contribution.
 
 ## Download
 Please download the latest release from [**release page**](https://github.com/Enderman-zxy/ddl/releases)
@@ -14,15 +14,15 @@ Please download the latest release from [**release page**](https://github.com/En
 | Windows | ddl-Windows-X64.exe |
 | MacOS | ddl-macOS-ARM64 |
 
-**Note**: Don't double click the executable file to run it, please run it in the terminal or command prompt, especially in Windows, otherwise the program will not work properly.
+⚠️**Note**: Don't double click the executable file to run it, please run it in the terminal or command prompt, especially in Windows, otherwise the program will not work properly.
 
-## Supported OS (Compiled but not tested on Windows and MacOS)
+## Supported OS (Compiled but not tested on MacOS)
 - Linux
 - Windows
 - MacOS
 
 ## Quick Start:
-**Note**: If you compile the project by yourself, please use `./build/ddl` in Linux or MacOS, and `build\ddl.exe` in Windows to run the program. If you download the release from the release page, please rename it to `ddl` in Linux or MacOS, and `ddl.exe` in Windows, and put it in a directory that is in your PATH, and use `ddl` in Linux or MacOS, and `ddl.exe` in Windows to run the program instead of `./build/ddl` in Linux or MacOS, or `build\ddl.exe` in Windows.
+⚠️**Note**: If you compile the project by yourself, please use `./build/ddl` in Linux or MacOS, and `build\ddl.exe` in Windows to run the program. If you download the release from the release page, please rename it to `ddl` in Linux or MacOS, and `ddl.exe` in Windows, and put it in a directory that is in your PATH, and use `ddl` in Linux or MacOS, and `ddl.exe` in Windows to run the program instead of `./build/ddl` in Linux or MacOS, or `build\ddl.exe` in Windows.
 
 Common explanation of the commands:
 - The context in the `[]` means that they are optional.
@@ -85,12 +85,14 @@ build\ddl.exe remove --done
 All the DDLs will be saved in a file named `data.json` in the directory `~/.ddl/` in Linux or `C:\Users\<username>\.ddl\` in Windows, where `<username>` is your username in the system.
 
 ## Build (if you want to compile the project by yourself)
-**Environment**
+**Environment requirement**
 - C++17
-- GCC 13.3.0
-- cmake > 3.20
+- GCC >= 7.0
+- Clang >= 5.0
+- MSVC >= VS 2017 15.7
+- cmake >= 3.20
 
-**Note**: Using MSVC compiler in Windows may cause some problems, so it is recommended to use MinGW compiler in Windows. Also welcome to submit a pull request to fix the problems caused by MSVC compiler. Thank you for your contribution.
+⚠️**Note**: If you use MSVC compiler to compile, although it can be compiled successfully, there are some problems in the program, with the exit code 0xC0000005. Therefore, it is recommended to use MinGW compiler in Windows. Also welcome to submit a pull request to fix the problems caused by MSVC compiler. Thank you for your contribution.
 1. If you have cmake installed, you can build the project with the following command:
 In Linux or MacOS:
 ``` bash
@@ -107,22 +109,23 @@ cmake -B build -G "MinGW Makefiles"
 cmake --build build
 ```
 
-2. If you do not have cmake installed, you can build the project with the following command:
+2. If you do not have cmake installed, you can build the project with the following command (not recommended):
 In Linux or MacOS:
 ``` bash
 mkdir -p build
-g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp -o build/ddl
+g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp src/InteractionManager.cpp src/Migration.cpp -o build/ddl
 ```
 In Windows, if your PC has Visual Studio installed, you can build the project with the following command in PowerShell:
 ``` powershell
 mkdir build
-cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp
+cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp
 build\ddl.exe
 ```
 In Windows, if you do not have Visual Studio installed, you can build the project with the following command in PowerShell (make sure you have installed MinGW and added it to the PATH):
 ``` powershell
 mkdir build
-g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp -o build\ddl.exe
+g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp -o build\ddl.exe
+build\ddl.exe
 ``` 
 
 

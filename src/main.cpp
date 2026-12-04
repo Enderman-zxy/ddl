@@ -70,7 +70,7 @@ int main(int argc, char** argv) {
           });
       if (result.has_value()) {
         interaction_manager.printDDLList(
-            result.value(), strs.size() == 0 ? "Undetermined" : strs[1]);
+            result.value(), (strs.size() == 0) ? "Undetermined" : strs[1]);
       } else {
         interaction_manager.printError(command_result);
       }
