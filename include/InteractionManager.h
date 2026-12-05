@@ -1,6 +1,8 @@
 #pragma once
+#include <optional>
 #include <string>
 #include <vector>
+
 #include "Types.h"
 
 struct DDL;
@@ -14,4 +16,10 @@ class InteractionManager {
   bool askUserConfirm(const std::string& message);
   void printWarning(const std::string& message);
   MigrationAction askUserMigrationAction();
+  Theme askUserTheme();
+  bool setCurrentTheme(const Theme& theme);
+  Theme getdefaultTheme() const { return defaultTheme; }
+ private:
+  Theme currentTheme = {"gray", "magenta", "orange", "green"};
+  Theme defaultTheme = {"gray", "magenta", "orange", "green"};
 };

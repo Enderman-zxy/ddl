@@ -83,8 +83,24 @@ build\ddl.exe remove --done
 - `id` 是你想要删除的 DDL 的 id。如果这个 DDL 已经被标记为完成，删除时将不会提示确认。如果这个 DDL 没有被标记为完成，删除时将会提示确认。
 - `--done` 是删除所有已完成的 DDL 的选项（没有提示确认）。
 
+### theme 命令
+在 Linux 或 MacOS 中：
+``` bash
+./build/ddl theme
+```
+在 Windows 中：
+```powershell
+build\ddl.exe theme
+```
+支持的颜色：红、橙、黄、绿、蓝、品红、紫、青、灰。默认主题：
+- 已完成: 灰色
+- 逾期: 品红色
+- 今天: 橙色
+- 未来: 绿色
+
 ## 文件存储
 所有的 DDL 将会被保存在 Linux 的 `~/.ddl/data.json` 文件中，或者 Windows 的 `C:\Users\<username>\.ddl\data.json` 文件中，其中 `<username>` 是你在系统中的用户名。
+你的主题配置将会被保存在与 `data.json` 相同目录下的 `theme_config.json` 文件中。这个文件只有在你运行 `theme` 命令并设置了主题后才会被创建。如果你想要将主题重置为默认主题，请删除这个文件。
 
 ## 构建（如果你想自己编译项目）
 **环境要求**

@@ -28,3 +28,10 @@ struct CommandResult {
   std::string error_message;
   std::vector<std::string> warnings;
 };
+
+struct Theme {
+  std::string done_color;
+  std::string overdue_color;
+  std::string today_color;
+  std::string upcoming_color;
+};

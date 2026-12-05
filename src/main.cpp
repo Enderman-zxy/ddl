@@ -7,12 +7,12 @@
 #include <string>
 #include <vector>
 
+#include "../include/FileManager.h"
 #include "../include/InteractionManager.h"
+#include "../include/Migration.h"
 #include "../include/Types.h"
 #include "../include/ddlManager.h"
 #include "../third_party/nlohmann/json.hpp"
-#include "../include/Migration.h"
-#include "../include/FileManager.h"
 
 /**
  * @brief 检查第一个参数是否为add/list/done
@@ -20,7 +20,8 @@
  * @return 是则返回true，否则返回false
  */
 bool vertifyFirstParam(const std::string& s) {
-  if (s == "add" || s == "list" || s == "done" || s == "remove") {
+  if (s == "add" || s == "list" || s == "done" || s == "remove" ||
+      s == "help" || s == "theme") {
     return true;
   } else {
     return false;
@@ -31,11 +32,23 @@ int main(int argc, char** argv) {
   try {
     InteractionManager interaction_manager;
     std::vector<std::string> args;
-    {
-      FileManager file_manager_tmp;
-      if (!handleTsvToJsonMigration(interaction_manager, file_manager_tmp)) {
-        return 1;
+    FileManager file_manager;
+    Theme theme;
+    if (file_manager.loadThemeConfig(theme).success) {
+      if (!interaction_manager.setCurrentTheme(theme)) {
+        interaction_manager.setCurrentTheme(
+            interaction_manager.getdefaultTheme());
       }
+    } else {
+      interaction_manager.printError({CommandStatus::FILE_ERROR,
+                                      "ERROR: Failed to load the theme config "
+                                      "file. Default theme will be used.",
+                                      {}});
+      interaction_manager.setCurrentTheme(
+          interaction_manager.getdefaultTheme());
+    }
+    if (!handleTsvToJsonMigration(interaction_manager, file_manager)) {
+      return 1;
     }
     for (int i = 0; i < argc; i++) {
       args.push_back(argv[i]);
@@ -83,8 +96,15 @@ int main(int argc, char** argv) {
           }));
     } else if (args[1] == "help") {
       interaction_manager.printHelp();
+    } else if (args[1] == "theme") {
+      Theme theme = interaction_manager.askUserTheme();
+      if (!file_manager.saveThemeConfig(theme)) {
+        std::cerr << "ERROR: Failed to save the theme config file.\n";
+        return 1;
+      }
     } else {
       interaction_manager.printHelp();
+      return 1;
     }
     return command_result.status == CommandStatus::SUCCEED ? 0 : 1;
   } catch (const nlohmann::json::parse_error& e) {

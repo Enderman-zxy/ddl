@@ -16,21 +16,26 @@ class FileManager {
   FileManager() {
     path_ = getJsonFilePath();
     tsv_path_ = getTsvFilePath();
+    theme_config_path_ = getThemeConfigFilePath();
   };
 
   FileLoadResult loadOrCreate(std::vector<DDL>& out);
   bool checkJsonFilePath();
   bool checkTsvFilePath();
+  bool checkConfigFilePath();
   FileLoadResult loadFromFileTSV(std::vector<DDL>& out);
   bool createDirectory();
   bool saveAllToJSON(const std::vector<DDL>& DDLs);
   FileLoadResult loadFromFileJSON(std::vector<DDL>& out);
   bool loadTsvToJson(std::vector<DDL>& transfer);
   std::error_code renameTsvToBak();
+  FileLoadResult loadThemeConfig(Theme& theme);
+  bool saveThemeConfig(const Theme& theme);
 
  private:
   std::filesystem::path path_;
   std::filesystem::path tsv_path_;
+  std::filesystem::path theme_config_path_;
   bool checkLine(const std::vector<std::string>& strs);
   // 得到目标文件路径
   std::filesystem::path getJsonFilePath() {
@@ -66,6 +71,24 @@ class FileManager {
             "USERPROFILE environment variable is not set.");
       }
       return std::filesystem::path(home) / ".ddl" / "data.tsv";
+    }
+  }
+
+  std::filesystem::path getThemeConfigFilePath() {
+    Os os = currentOs();
+    if (os == Os::Linux) {
+      const char* home = std::getenv("HOME");
+      if (!home) {
+        throw std::runtime_error("HOME environment variable is not set.");
+      }
+      return std::filesystem::path(home) / ".ddl" / "theme_config.json";
+    } else {
+      const char* home = std::getenv("USERPROFILE");
+      if (!home) {
+        throw std::runtime_error(
+            "USERPROFILE environment variable is not set.");
+      }
+      return std::filesystem::path(home) / ".ddl" / "theme_config.json";
     }
   }
 };

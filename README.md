@@ -84,8 +84,26 @@ build\ddl.exe remove --done
 - `id` is the id of the DDL you want to remove. If the DDL is marked as done, it will be removed without confirmation. If the DDL is not marked as done, you will be asked to confirm whether to remove it or not.
 - `--done` means to remove all the DDLs that have been marked as done without confirmation.
 
+### theme command
+In Linux or MacOS:
+``` bash
+./build/ddl theme
+```
+In Windows:
+``` powershell
+build\ddl.exe theme
+```
+Supported colors: red, orange, yellow, green, blue, magenta, purple, cyan, gray. The default theme is:
+- done: gray
+- overdue: magenta
+- today: orange
+- upcoming: green
+If you want to add other colors, please submit a pull request, an issue, or contact me directly. Thank you for your contribution.
+
+
 ## File storage
 All the DDLs will be saved in a file named `data.json` in the directory `~/.ddl/` in Linux or `C:\Users\<username>\.ddl\` in Windows, where `<username>` is your username in the system.
+Your theme configuration will be saved in a file named `theme_config.json` in the same directory as `data.json`. This file will only be created after you run the `theme` command and set your theme. If you want to reset your theme to the default theme, please delete this file.
 
 ## Build (if you want to compile the project by yourself)
 **Environment requirement**

@@ -3,12 +3,12 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
-#include <sstream>
+#include <iomanip>
 #include <map>
+#include <sstream>
 #include <stdexcept>
 #include <system_error>
 #include <utility>
-#include <iomanip>
 
 #include "../include/Types.h"
 #include "../include/util.h"
@@ -282,8 +282,8 @@ bool FileManager::saveAllToJSON(const std::vector<DDL>& DDLs) {
       item["title"] = ddl.title_;
       std::ostringstream oss;
       oss << std::setfill('0') << std::setw(4) << ddl.deadline_.year_ << "-"
-          << std::setw(2) << ddl.deadline_.month_ << "-"
-          << std::setw(2) << ddl.deadline_.mday_;
+          << std::setw(2) << ddl.deadline_.month_ << "-" << std::setw(2)
+          << ddl.deadline_.mday_;
       item["deadline"] = oss.str();
       item["tagTitle"] = ddl.tagTitle_;
       item["done"] = ddl.done_;
@@ -330,4 +330,75 @@ FileLoadResult FileManager::loadOrCreate(std::vector<DDL>& out) {
   result.warnings.insert(result.warnings.end(), load_result.warnings.begin(),
                          load_result.warnings.end());
   return result;
+}
+
+bool FileManager::checkConfigFilePath() {
+  std::filesystem::path configFilePath =
+      static_cast<std::filesystem::path>(theme_config_path_);
+  if (std::filesystem::exists(configFilePath)) {
+    return true;
+  }
+  return false;
+}
+
+FileLoadResult FileManager::loadThemeConfig(Theme& theme) {
+  FileLoadResult result = {false, "", {}};
+  if (!checkConfigFilePath()) {
+    theme = {"gray", "magenta", "orange", "green"};
+    result.warnings.push_back(
+        "Warning: The theme config file does not exist. Default theme will be "
+        "used.");
+    result.success = true;
+    return result;
+  }
+  nlohmann::json config_data;
+  std::ifstream config_file(theme_config_path_, std::ios::in);
+  if (!config_file) {
+    result.success = false;
+    result.error_message = "ERROR: Fail to open the theme config file: " +
+                           theme_config_path_.string() + "\n";
+    return result;
+  }
+  config_file >> config_data;
+  if (!config_data.contains("done_color") ||
+      !config_data.contains("overdue_color") ||
+      !config_data.contains("today_color") ||
+      !config_data.contains("upcoming_color")) {
+    result.warnings.push_back(
+        "Warning: The theme config file is missing required fields. Default "
+        "theme will be used.");
+    theme = {"gray", "magenta", "orange", "green"};
+    result.success = true;
+    return result;
+  }
+  theme.done_color = config_data.at("done_color").get<std::string>();
+  theme.overdue_color = config_data.at("overdue_color").get<std::string>();
+  theme.today_color = config_data.at("today_color").get<std::string>();
+  theme.upcoming_color = config_data.at("upcoming_color").get<std::string>();
+  result.success = true;
+  return result;
+}
+
+bool FileManager::saveThemeConfig(const Theme& theme) {
+  std::filesystem::path filePath(theme_config_path_);
+  filePath += ".tmp";
+  {
+    std::ofstream out(filePath, std::ios::out | std::ios::trunc);
+    if (!out) {
+      return false;
+    }
+    nlohmann::json config_data;
+    config_data["done_color"] = theme.done_color;
+    config_data["overdue_color"] = theme.overdue_color;
+    config_data["today_color"] = theme.today_color;
+    config_data["upcoming_color"] = theme.upcoming_color;
+    out << config_data.dump(4);
+    out.close();
+  }
+  std::error_code ec;
+  std::filesystem::rename(filePath, theme_config_path_, ec);
+  if (ec) {
+    return false;
+  }
+  return true;
 }
