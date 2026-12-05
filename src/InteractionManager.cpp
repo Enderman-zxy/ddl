@@ -76,14 +76,15 @@ bool vertifyTheme(const Theme& theme) {
 }  // namespace
 
 void InteractionManager::printHelp() {
-  std::cout << "Usage in Linux: ./ddl <add|list|done|remove>\n";
-  std::cout << "Usage in Windows: ddl.exe <add|list|done|remove>\n";
+  std::cout << "Usage in Linux: ./ddl <add|list|done|remove|theme>\n";
+  std::cout << "Usage in Windows: ddl.exe <add|list|done|remove|theme>\n";
   std::cout << "Options:\n";
   std::cout << "add \"dll_title\" --due yyyy-mm-dd [--tag \"tag_title\"]\n";
   std::cout << "list [--tag \"tag_title\"]\n";
   std::cout << "done --id id\n";
   std::cout << "remove --id id\n";
   std::cout << "remove --done\n";
+  std::cout << "theme\n";
 }
 
 void InteractionManager::printError(const CommandResult& command_result) {
@@ -136,7 +137,8 @@ void InteractionManager::printDDLList(const std::vector<DDL>& DDLs,
   for (size_t i = 0; i < DDLs.size(); i++) {
     if (tagTitle == "Undetermined" || DDLs[i].tagTitle_ == tagTitle) {
       if (DDLs[i].done_) {
-        std::cout << colorMap[currentTheme.done_color] << DDLs[i] << Color::RESET << "\n";
+        std::cout << colorMap[currentTheme.done_color] << DDLs[i]
+                  << Color::RESET << "\n";
       } else {
         if (DDLs[i].deadline_ < now) {
           std::cout << colorMap[currentTheme.overdue_color] << DDLs[i]
@@ -202,7 +204,8 @@ Theme InteractionManager::askUserTheme() {
       std::cout << "Invalid color. Please enter a valid color for Done: ";
     }
   } while (colorMap.find(done_color) == colorMap.end());
-  std::cout << colorMap[done_color] << "This is how the Done color looks like" << Color::RESET << "\n";
+  std::cout << colorMap[done_color] << "This is how the Done color looks like"
+            << Color::RESET << "\n";
   std::cout << "Overdue: ";
   do {
     std::getline(std::cin, overdue_color);
@@ -210,7 +213,9 @@ Theme InteractionManager::askUserTheme() {
       std::cout << "Invalid color. Please enter a valid color for Overdue: ";
     }
   } while (colorMap.find(overdue_color) == colorMap.end());
-  std::cout << colorMap[overdue_color] << "This is how the Overdue color looks like" << Color::RESET << "\n";
+  std::cout << colorMap[overdue_color]
+            << "This is how the Overdue color looks like" << Color::RESET
+            << "\n";
   std::cout << "Today: ";
   do {
     std::getline(std::cin, today_color);
@@ -218,7 +223,8 @@ Theme InteractionManager::askUserTheme() {
       std::cout << "Invalid color. Please enter a valid color for Today: ";
     }
   } while (colorMap.find(today_color) == colorMap.end());
-  std::cout << colorMap[today_color] << "This is how the Today color looks like" << Color::RESET << "\n";
+  std::cout << colorMap[today_color] << "This is how the Today color looks like"
+            << Color::RESET << "\n";
   std::cout << "Upcoming: ";
   do {
     std::getline(std::cin, upcoming_color);
@@ -226,7 +232,9 @@ Theme InteractionManager::askUserTheme() {
       std::cout << "Invalid color. Please enter a valid color for Upcoming: ";
     }
   } while (colorMap.find(upcoming_color) == colorMap.end());
-  std::cout << colorMap[upcoming_color] << "This is how the Upcoming color looks like" << Color::RESET << "\n";
+  std::cout << colorMap[upcoming_color]
+            << "This is how the Upcoming color looks like" << Color::RESET
+            << "\n";
   currentTheme = {done_color, overdue_color, today_color, upcoming_color};
   return currentTheme;
 }
