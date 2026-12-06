@@ -30,15 +30,16 @@ Please download the latest release from [**release page**](https://github.com/En
 Common explanation of the commands:
 - The context in the `[]` means that they are optional.
 - `""` is required for ddl title and tag title with spaces or `\`. For the titles without spaces or `\`, `""` is not required.
+- `--silent` is an optional parameter that can be used in the `add`, `done`, and `remove` commands. If used, the program will not print "Succeed" when the command is executed successfully. The information of the ddl you added will still be printed in the `add` command. However, this option is not supported in the `list` command. And since the author didn't use the library CLI11 and does not have the ability to implement the `--silent` option in the middle of the command, this option should be placed at the end of the command.
 
 ### add command
 In Linux or MacOS:
 ```bash
-./build/ddl add "ddl title" --due "yyyy-mm-dd" [--tag "tag title"]
+./build/ddl add "ddl title" --due "yyyy-mm-dd" [--tag "tag title"] [--silent]
 ```
 In Windows:
 ```powershell
-build\ddl.exe add "ddl title" --due "yyyy-mm-dd" [--tag "tag title"]
+build\ddl.exe add "ddl title" --due "yyyy-mm-dd" [--tag "tag title"] [--silent]
 ```
 - If the command does not have `--tag` and tag title, the default tag will be `Undetermined`.
 
@@ -66,30 +67,30 @@ build\ddl.exe list [--sort id/deadline/status]
 ### done command
 In Linux or MacOS:
 ``` bash
-./build/ddl done --id id
+./build/ddl done --id id [--silent]
 ```
 In Windows:
 ``` powershell
-build\ddl.exe done --id id
+build\ddl.exe done --id id [--silent]
 ```
 - `id` is the id of the DDL you want to mark as done.
 
 ### remove command
 In Linux or MacOS:
 ``` bash
-./build/ddl remove --id id
+./build/ddl remove --id id [--silent]
 ```
 or
 ``` bash
-./build/ddl remove --done
+./build/ddl remove --done [--silent]
 ```
 In Windows:
 ``` powershell
-build\ddl.exe remove --id id
+build\ddl.exe remove --id id [--silent]
 ```
 or
 ``` powershell
-build\ddl.exe remove --done
+build\ddl.exe remove --done [--silent]
 ```
 - `id` is the id of the DDL you want to remove. If the DDL is marked as done, it will be removed without confirmation. If the DDL is not marked as done, you will be asked to confirm whether to remove it or not.
 - `--done` means to remove all the DDLs that have been marked as done without confirmation.

@@ -113,7 +113,7 @@ void InteractionManager::printError(const CommandResult& command_result) {
   } else if (status == CommandStatus::FILE_ERROR) {
     // std::cerr << "ERROR: File operation failed\n";
   } else if (status == CommandStatus::SUCCEED) {
-    std::cout << "Succeed\n";
+    if (!silent) std::cout << "Succeed\n";
   } else {
     std::cerr << Color::RED << "ERROR: Unknown error occurred" << Color::RESET
               << "\n";

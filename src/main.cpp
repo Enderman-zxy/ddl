@@ -67,6 +67,10 @@ int main(int argc, char** argv) {
     for (size_t i = 2; i < args.size(); i++) {
       strs.push_back(args[i]);
     }
+    if (strs[strs.size() - 1] == "--silent") {
+      interaction_manager.setSilent(true);
+      strs.pop_back();
+    }
     CommandResult command_result = {CommandStatus::SUCCEED, "", {}};
     if (args[1] == "add") {
       AddOptions options;
@@ -86,6 +90,14 @@ int main(int argc, char** argv) {
             interaction_manager.printMessage(const_cast<std::string&>(message));
           }));
     } else if (args[1] == "list") {
+      if (interaction_manager.isSilent()) {
+        interaction_manager.printError({CommandStatus::INVALID_PARAM,
+                                        "ERROR: The --silent option is not "
+                                        "supported for the list command.",
+                                        {}});
+        return 1;
+      }
+
       ListOptions options;
       if (!parseListCommand(strs, options)) {
         interaction_manager.printError(

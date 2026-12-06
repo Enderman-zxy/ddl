@@ -28,16 +28,17 @@
 命令的常见说明：
 - `[]` 中的内容表示它们是可选的。
 - `""` 是在 DDL 标题和标签标题中包含空格或 `\` 时所必需的。对于没有空格或 `\` 的标题，则不需要 `""`。
+- `--silent` 是一个可选参数，可用于 `add`、`done` 和 `remove` 命令。如果使用，程序在命令成功执行时将不会打印 "Succeed"。在 `add` 命令中，你添加的 ddl 的信息仍然会被打印出来。但是，这个选项在 `list` 命令中不支持。由于作者没有使用 CLI11 库且没有能力在命令中间实现 `--silent` 选项，因此这个选项应该放在命令的末尾。
 - 以下命令中的中文如“标题”“标签标题”仅用于说明，实际使用时请使用英文。
 
 ### add 命令
 在 Linux 或 MacOS 中：
 ```bash
-./build/ddl add "ddl 标题" --due "yyyy-mm-dd" [--tag "标签标题"]
+./build/ddl add "ddl 标题" --due "yyyy-mm-dd" [--tag "标签标题"] [--silent]
 ```
 在 Windows 中：
 ```powershell
-build\ddl.exe add "ddl 标题" --due "yyyy-mm-dd" [--tag "标签标题"]
+build\ddl.exe add "ddl 标题" --due "yyyy-mm-dd" [--tag "标签标题"] [--silent]
 ```
 - 如果命令没有 `--tag` 和标签标题，则默认标签将为 `Undetermined`。
 
@@ -65,22 +66,22 @@ build\ddl.exe list [--sort id/deadline/status]
 ### done 命令
 在 Linux 或 MacOS 中：
 ``` bash
-./build/ddl done --id id
+./build/ddl done --id id [--silent]
 ```
 在 Windows 中：
 ```powershell
-build\ddl.exe done --id id
+build\ddl.exe done --id id [--silent]
 ```
 - `id` 是你想要标记为已完成的 DDL 的 id。
 
 ### remove 命令
 在 Linux 或 MacOS 中：
 ``` bash
-./build/ddl remove --id id
+./build/ddl remove --id id [--silent]
 ```
 或者
 ``` bash
-./build/ddl remove --done
+./build/ddl remove --done [--silent]
 ```
 在 Windows 中：
 ```powershell
