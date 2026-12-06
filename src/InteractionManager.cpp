@@ -131,25 +131,22 @@ void InteractionManager::printWarning(const std::string& message) {
   }
 }
 
-void InteractionManager::printDDLList(const std::vector<DDL>& DDLs,
-                                      std::string tagTitle) {
+void InteractionManager::printDDLList(const std::vector<DDL>& DDLs) {
   Date now = fetchCurrentDate();
   for (size_t i = 0; i < DDLs.size(); i++) {
-    if (tagTitle == "Undetermined" || DDLs[i].tagTitle_ == tagTitle) {
-      if (DDLs[i].done_) {
-        std::cout << colorMap[currentTheme.done_color] << DDLs[i]
+    if (DDLs[i].done_) {
+      std::cout << colorMap[currentTheme.done_color] << DDLs[i] << Color::RESET
+                << "\n";
+    } else {
+      if (DDLs[i].deadline_ < now) {
+        std::cout << colorMap[currentTheme.overdue_color] << DDLs[i]
+                  << "\t*Overdue" << Color::RESET << "\n";
+      } else if (DDLs[i].deadline_ == now) {
+        std::cout << colorMap[currentTheme.today_color] << DDLs[i] << "\t*Today"
                   << Color::RESET << "\n";
       } else {
-        if (DDLs[i].deadline_ < now) {
-          std::cout << colorMap[currentTheme.overdue_color] << DDLs[i]
-                    << "\t*Overdue" << Color::RESET << "\n";
-        } else if (DDLs[i].deadline_ == now) {
-          std::cout << colorMap[currentTheme.today_color] << DDLs[i]
-                    << "\t*Today" << Color::RESET << "\n";
-        } else {
-          std::cout << colorMap[currentTheme.upcoming_color] << DDLs[i]
-                    << Color::RESET << "\n";
-        }
+        std::cout << colorMap[currentTheme.upcoming_color] << DDLs[i]
+                  << Color::RESET << "\n";
       }
     }
   }

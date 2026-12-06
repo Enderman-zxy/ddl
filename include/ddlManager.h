@@ -15,12 +15,12 @@ using FeedBackCallback = std::function<void(const std::string&)>;
 class ddlManager {
  public:
   ddlManager() = default;
-  CommandResult addDDL(const std::vector<std::string>& strs,
+  CommandResult addDDL(const AddOptions& options,
                        const WarningCallback& warnUser, const FeedBackCallback& feedback);
-  std::optional<std::vector<DDL>> listDDL(const std::vector<std::string>& strs,
+  std::optional<std::vector<DDL>> listDDL(const ListOptions& options,
                                           CommandResult& command_result, const WarningCallback& warnUser);
-  CommandResult doneDDL(const std::vector<std::string>& strs);
-  CommandResult removeDDL(const std::vector<std::string>& strs,
+  CommandResult doneDDL(const DoneOptions& options);
+  CommandResult removeDDL(const RemoveOptions& options,
                           const ConfirmCallback& askUserConfirm);
 
  private:
@@ -29,7 +29,8 @@ class ddlManager {
 /*
 add "dll_title" --due yyyy-mm-dd [--tag "tag_title"]
 
-list [--tag "tag_title"]
+list [--tag "tag_title"]/[--due yyyy-mm-dd] [--sort id/deadline/status]
+default sort is by id instead of the order in the file
 
 done --id id
 

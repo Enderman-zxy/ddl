@@ -44,13 +44,23 @@ build\ddl.exe add "ddl 标题" --due "yyyy-mm-dd" [--tag "标签标题"]
 ### list 命令
 在 Linux 或 MacOS 中：
 ``` bash
-./build/ddl list [--tag "tag title"]
+./build/ddl list [--tag "标签标题"]/[--due yyyy-mm-dd] [--sort id/deadline/status]
+```
+或者
+``` bash
+./build/ddl list [--sort id/deadline/status]
 ```
 在 Windows 中：
 ``` powershell
 build\ddl.exe list [--tag "标签标题"]
 ```
+或者
+``` powershell
+build\ddl.exe list [--sort id/deadline/status]
+```
 - `标签标题` 是你想要列出的 DDL 的标签，例如：`math`、`cs`、`project` 等。
+- `yyyy-mm-dd` 是你想要列出的 DDL 的截止日期，例如：`2024-06-30`、`2024-07-01` 等。
+- sort 可以是 `id`、`deadline` 或 `status`。默认排序方式是按 `id` 排序。
 
 ### done 命令
 在 Linux 或 MacOS 中：

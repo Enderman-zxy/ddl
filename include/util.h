@@ -15,22 +15,7 @@ constexpr Os currentOs() noexcept {
 #endif
 }
 
-struct Date {
-  Date() = delete;
-  Date(int year, int month, int day) : year_(year), month_(month), mday_(day) {}
-  int year_;
-  int month_;
-  int mday_;
 
-  auto tied() const { return std::tie(year_, month_, mday_); }
-
-  bool operator==(const Date& o) const { return tied() == o.tied(); }
-  bool operator!=(const Date& o) const { return tied() != o.tied(); }
-  bool operator<(const Date& o) const { return tied() < o.tied(); }
-  bool operator>(const Date& o) const { return tied() > o.tied(); }
-  bool operator<=(const Date& o) const { return tied() <= o.tied(); }
-  bool operator>=(const Date& o) const { return tied() >= o.tied(); }
-};
 
 inline std::ostream& operator<<(std::ostream& os, const Date& T) {
   os << std::setfill('0') << std::setw(4) << T.year_ << "-"
@@ -80,3 +65,8 @@ bool checkDate(const std::string& date);
 
 bool hasInvalidCharacters(const std::string& str);
 Date fetchCurrentDate();
+
+bool checkAddCommandValidity(const std::vector<std::string>& strs);
+bool checkListCommandValidity(const std::vector<std::string>& strs);
+bool checkDoneCommandValidity(const std::vector<std::string>& strs);
+bool checkRemoveCommandValidity(const std::vector<std::string>& strs);

@@ -12,7 +12,7 @@ class InteractionManager {
   void printHelp();
   void printError(const CommandResult& command_result);
   void printMessage(const std::string& message);
-  void printDDLList(const std::vector<DDL>& DDLs, std::string tagTitle);
+  void printDDLList(const std::vector<DDL>& DDLs);
   bool askUserConfirm(const std::string& message);
   void printWarning(const std::string& message);
   MigrationAction askUserMigrationAction();

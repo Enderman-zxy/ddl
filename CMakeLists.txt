@@ -8,7 +8,8 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 add_executable(ddl src/main.cpp src/ddlManager.cpp src/FileManager.cpp
   src/util.cpp
-  src/InteractionManager.cpp src/Migration.cpp)
+  src/InteractionManager.cpp src/Migration.cpp
+  src/ArgumentParser.cpp)
 if(MSVC)
   # -Wall/-Wextra 是 GCC/Clang 写法，msvc 会当成 /Wall 和一个不认识的 /Wextra
   target_compile_options(ddl PRIVATE /W4 /utf8)

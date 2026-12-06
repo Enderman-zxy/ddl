@@ -83,3 +83,149 @@ Date fetchCurrentDate() {
   int day = tm.tm_mday;
   return Date(year, month, day);
 }
+
+bool checkAddCommandValidity(const std::vector<std::string>& strs) {
+  if (strs.size() != 3 && strs.size() != 5) {
+    return false;
+  }
+  std::string title = strs[0];
+  std::string option1 = strs[1];
+  std::string date = strs[2];
+  if (hasInvalidCharacters(title)) {
+    return false;
+  }
+  if (option1 != "--due") {
+    return false;
+  }
+  if (!checkDate(date)) {
+    return false;
+  }
+  if (strs.size() == 5) {
+    std::string option2 = strs[3];
+    std::string tag_title = strs[4];
+    if (option2 != "--tag") {
+      return false;
+    }
+    if (tag_title.size() == 0) {
+      return false;
+    }
+    if (hasInvalidCharacters(tag_title)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool checkListCommandValidity(const std::vector<std::string>& strs) {
+  if (strs.size() != 0 && strs.size() != 2 && strs.size() != 4) {
+    return false;
+  }
+  if (strs.size() == 0) {
+    return true;
+  }
+  if (strs.size() == 2) {
+    std::string fliter = strs[0];  // fliter
+    std::string value = strs[1];
+    if (fliter == "--tag") {
+      if (value.size() == 0) {
+        return false;
+      }
+      if (hasInvalidCharacters(value)) {
+        return false;
+      }
+      return true;
+    } else if (fliter == "--due") {
+      if (!checkDate(value)) {
+        return false;
+      }
+      return true;
+    } else if (fliter == "--sort") {
+      if (value != "id" && value != "deadline" && value != "status") {
+        return false;
+      }
+      return true;
+    } else {
+      return false;
+    }
+  }
+  if (strs.size() == 4) {
+    std::string fliter = strs[0];  // fliter
+    std::string value = strs[1];
+    std::string sort_option = strs[2];
+    std::string sort_value = strs[3];
+    if (fliter == "--tag") {
+      if (value.size() == 0 || hasInvalidCharacters(value)) {
+        return false;
+      }
+    }
+    if (fliter == "--due") {
+      if (!checkDate(value)) {
+        return false;
+      }
+    }
+    if (sort_option != "--sort") {
+      return false;
+    }
+    if (sort_value != "id" && sort_value != "deadline" &&
+        sort_value != "status") {
+      return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+bool checkDoneCommandValidity(const std::vector<std::string>& strs) {
+  if (strs.size() != 2) {
+    return false;
+  }
+  std::string option = strs[0];
+  std::string id_str = strs[1];
+  if (option != "--id") {
+    return false;
+  }
+  try {
+    int id = std::stoi(id_str);
+    if (id <= 0) {
+      return false;
+    }
+  } catch (const std::invalid_argument& e) {
+    return false;
+  } catch (const std::out_of_range& e) {
+    return false;
+  }
+  return true;
+}
+
+bool checkRemoveCommandValidity(const std::vector<std::string>& strs) {
+  if (strs.size() == 0) {
+    return false;
+  }
+  if (strs.size() == 1) {
+    std::string option = strs[0];
+    if (option == "--done") {
+      return true;
+    } else {
+      return false;
+    }
+  }
+  if (strs.size() == 2) {
+    std::string option = strs[0];
+    std::string id_str = strs[1];
+    if (option != "--id") {
+      return false;
+    }
+    try {
+      int id = std::stoi(id_str);
+      if (id <= 0) {
+        return false;
+      }
+    } catch (const std::invalid_argument& e) {
+      return false;
+    } catch (const std::out_of_range& e) {
+      return false;
+    }
+    return true;
+  }
+  return false;
+}

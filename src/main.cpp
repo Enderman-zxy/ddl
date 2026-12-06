@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "../include/ArgumentParser.h"
 #include "../include/FileManager.h"
 #include "../include/InteractionManager.h"
 #include "../include/Migration.h"
@@ -68,8 +69,16 @@ int main(int argc, char** argv) {
     }
     CommandResult command_result = {CommandStatus::SUCCEED, "", {}};
     if (args[1] == "add") {
+      AddOptions options;
+      if (!parseAddCommand(strs, options)) {
+        interaction_manager.printError(
+            {CommandStatus::INVALID_PARAM,
+             "ERROR: Invalid parameters for the add command.",
+             {}});
+        return 1;
+      }
       interaction_manager.printError(manager.addDDL(
-          strs,
+          options,
           [&](const std::string& message) {
             interaction_manager.printWarning(const_cast<std::string&>(message));
           },
@@ -77,21 +86,44 @@ int main(int argc, char** argv) {
             interaction_manager.printMessage(const_cast<std::string&>(message));
           }));
     } else if (args[1] == "list") {
+      ListOptions options;
+      if (!parseListCommand(strs, options)) {
+        interaction_manager.printError(
+            {CommandStatus::INVALID_PARAM,
+             "ERROR: Invalid parameters for the list command.",
+             {}});
+        return 1;
+      }
       auto result = manager.listDDL(
-          strs, command_result, [&](const std::string& message) {
+          options, command_result, [&](const std::string& message) {
             interaction_manager.printWarning(const_cast<std::string&>(message));
           });
       if (result.has_value()) {
-        interaction_manager.printDDLList(
-            result.value(), (strs.size() == 0) ? "Undetermined" : strs[1]);
+        interaction_manager.printDDLList(result.value());
       } else {
         interaction_manager.printError(command_result);
       }
     } else if (args[1] == "done") {
-      interaction_manager.printError(manager.doneDDL(strs));
+      DoneOptions options;
+      if (!parseDoneCommand(strs, options)) {
+        interaction_manager.printError(
+            {CommandStatus::INVALID_PARAM,
+             "ERROR: Invalid parameters for the done command.",
+             {}});
+        return 1;
+      }
+      interaction_manager.printError(manager.doneDDL(options));
     } else if (args[1] == "remove") {
+      RemoveOptions options;
+      if (!parseRemoveCommand(strs, options)) {
+        interaction_manager.printError(
+            {CommandStatus::INVALID_PARAM,
+             "ERROR: Invalid parameters for the remove command.",
+             {}});
+        return 1;
+      }
       interaction_manager.printError(
-          manager.removeDDL(strs, [&](const std::string& message) {
+          manager.removeDDL(options, [&](const std::string& message) {
             return interaction_manager.askUserConfirm(message);
           }));
     } else if (args[1] == "help") {
@@ -121,6 +153,4 @@ int main(int argc, char** argv) {
     std::cerr << "An unknown error occurred.\n";
     return 1;
   }
-
-  return 0;
 }

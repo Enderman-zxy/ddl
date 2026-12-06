@@ -45,13 +45,23 @@ build\ddl.exe add "ddl title" --due "yyyy-mm-dd" [--tag "tag title"]
 ### list command
 In Linux or MacOS:
 ``` bash
-./build/ddl list [--tag "tag title"]
+./build/ddl list [--tag "tag title"]/[--due yyyy-mm-dd] [--sort id/deadline/status]
+```
+or
+``` bash
+./build/ddl list [--sort id/deadline/status]
 ```
 In Windows:
 ``` powershell
-build\ddl.exe list [--tag "tag title"]
+build\ddl.exe list [--tag "tag title"]/[--due yyyy-mm-dd] [--sort id/deadline/status]
+```
+or
+``` powershell
+build\ddl.exe list [--sort id/deadline/status]
 ```
 - `tag title` is the tag of the DDLs you want to list, for example: `math`, `cs`, `project`, etc.
+- `yyyy-mm-dd` is the due date of the DDLs you want to list, for example: `2024-06-30`, `2024-07-01`, etc.
+- sort can be `id`, `deadline`, or `status`. The default sort is by `id`.
 
 ### done command
 In Linux or MacOS:

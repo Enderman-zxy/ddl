@@ -12,10 +12,28 @@ enum class CommandStatus {
   ID_REUSED = 5,
   FILE_ERROR = 6
 };
+
 enum class Os { Windows, Linux };
 enum class FileStatus { EMPTY, NO, LF, CRLF };
-
 enum class MigrationAction { OVERWRITE, APPEND, CANCEL };
+enum class SortBy { ID, DEADLINE, STATUS };
+
+struct Date {
+  Date() : year_(0), month_(0), mday_(0) {};
+  Date(int year, int month, int day) : year_(year), month_(month), mday_(day) {}
+  int year_;
+  int month_;
+  int mday_;
+
+  auto tied() const { return std::tie(year_, month_, mday_); }
+
+  bool operator==(const Date& o) const { return tied() == o.tied(); }
+  bool operator!=(const Date& o) const { return tied() != o.tied(); }
+  bool operator<(const Date& o) const { return tied() < o.tied(); }
+  bool operator>(const Date& o) const { return tied() > o.tied(); }
+  bool operator<=(const Date& o) const { return tied() <= o.tied(); }
+  bool operator>=(const Date& o) const { return tied() >= o.tied(); }
+};
 
 struct FileLoadResult {
   bool success;
@@ -34,4 +52,25 @@ struct Theme {
   std::string overdue_color;
   std::string today_color;
   std::string upcoming_color;
+};
+
+struct AddOptions {
+  std::string title;
+  std::string due_date;
+  std::string tag_title;
+};
+
+struct ListOptions {
+  Date due_date;
+  std::string tag_title = "Undetermined";
+  SortBy sort_by = SortBy::ID;
+};
+
+struct DoneOptions {
+  int id;
+};
+
+struct RemoveOptions {
+  int id;
+  bool remove_done;
 };
