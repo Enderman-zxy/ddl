@@ -46,7 +46,12 @@ bool cmpID(const DDL& a, const DDL& b) { return a.id_ < b.id_; }
 bool cmpDeadline(const DDL& a, const DDL& b) {
   return a.deadline_ < b.deadline_;
 }
-bool cmpStatus(const DDL& a, const DDL& b) { return a.done_ < b.done_; }
+bool cmpStatus(const DDL& a, const DDL& b) {
+  if (a.done_ != b.done_) {
+    return a.done_ < b.done_;  // 未完成的排在前面
+  }
+  return a.deadline_ < b.deadline_;  // 如果状态相同，则按截止日期排序
+}
 }  // namespace
 
 CommandResult ddlManager::addDDL(AddOptions const& options,
