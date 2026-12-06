@@ -143,17 +143,17 @@ cmake --build build
 在 Linux 或 MacOS 中：
 ``` bash
 mkdir -p build
-g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp src/InteractionManager.cpp src/Migration.cpp -o build/ddl
+g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp src/InteractionManager.cpp src/Migration.cpp src/ArgumentParser.cpp -o build/ddl
 ```
 在 Windows 中，如果你安装了 Visual Studio，你可以在 PowerShell 中使用以下命令来构建项目：
 ```powershell
 mkdir build
-cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp
+cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp src\ArgumentParser.cpp
 build\ddl.exe
 ```
 如果你没有安装 Visual Studio，你可以在 PowerShell 中使用以下命令来构建项目（确保你已经安装了 MinGW 并将其添加到 PATH 中）：
 ```powershell
 mkdir build
-g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp -o build\ddl.exe
+g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp src\ArgumentParser.cpp -o build\ddl.exe
 build\ddl.exe
 ```
