@@ -67,6 +67,16 @@ bool checkDate(const std::string& date) {
   return dd <= days_in_month[mm - 1];
 }
 
+bool checkNumber(const std::string& str) {
+  if (str.empty()) return false;
+  for (char c : str) {
+    if (!std::isdigit(static_cast<unsigned char>(c))) {
+      return false;
+    }
+  }
+  return true;
+}
+
 bool hasInvalidCharacters(const std::string& str) {
   for (char c : str) {
     if (c == '\t' || c == '\n' || c == '\r') {
@@ -184,6 +194,9 @@ bool checkDoneCommandValidity(const std::vector<std::string>& strs) {
   if (option != "--id") {
     return false;
   }
+  if (!checkNumber(id_str)) {
+    return false;
+  }
   try {
     int id = std::stoi(id_str);
     if (id <= 0) {
@@ -213,6 +226,9 @@ bool checkRemoveCommandValidity(const std::vector<std::string>& strs) {
     std::string option = strs[0];
     std::string id_str = strs[1];
     if (option != "--id") {
+      return false;
+    }
+    if (!checkNumber(id_str)) {
       return false;
     }
     try {

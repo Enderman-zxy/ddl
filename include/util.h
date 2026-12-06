@@ -16,7 +16,6 @@ constexpr Os currentOs() noexcept {
 }
 
 
-
 inline std::ostream& operator<<(std::ostream& os, const Date& T) {
   os << std::setfill('0') << std::setw(4) << T.year_ << "-"
      << std::setw(2) << T.month_ << "-" << std::setw(2) << T.mday_;
@@ -70,3 +69,4 @@ bool checkAddCommandValidity(const std::vector<std::string>& strs);
 bool checkListCommandValidity(const std::vector<std::string>& strs);
 bool checkDoneCommandValidity(const std::vector<std::string>& strs);
 bool checkRemoveCommandValidity(const std::vector<std::string>& strs);
+bool checkNumber(const std::string& str);
