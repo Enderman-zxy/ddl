@@ -5,6 +5,7 @@
 #include <iostream>
 #include <map>
 #include <optional>
+#include <unordered_map>
 
 #include "../include/Types.h"
 #include "../include/util.h"
@@ -24,7 +25,7 @@ enum class Color {
   RESET
 };
 
-std::map<std::string, Color> colorMap = {
+const std::map<std::string, Color> colorMap = {
     {"red", Color::RED},         {"RED", Color::RED},
     {"orange", Color::ORANGE},   {"ORANGE", Color::ORANGE},
     {"yellow", Color::YELLOW},   {"YELLOW", Color::YELLOW},
@@ -135,17 +136,17 @@ void InteractionManager::printDDLList(const std::vector<DDL>& DDLs) {
   Date now = fetchCurrentDate();
   for (size_t i = 0; i < DDLs.size(); i++) {
     if (DDLs[i].done_) {
-      std::cout << colorMap[currentTheme.done_color] << DDLs[i] << Color::RESET
-                << "\n";
+      std::cout << colorMap.at(currentTheme.done_color) << DDLs[i]
+                << Color::RESET << "\n";
     } else {
       if (DDLs[i].deadline_ < now) {
-        std::cout << colorMap[currentTheme.overdue_color] << DDLs[i]
+        std::cout << colorMap.at(currentTheme.overdue_color) << DDLs[i]
                   << "\t*Overdue" << Color::RESET << "\n";
       } else if (DDLs[i].deadline_ == now) {
-        std::cout << colorMap[currentTheme.today_color] << DDLs[i] << "\t*Today"
-                  << Color::RESET << "\n";
+        std::cout << colorMap.at(currentTheme.today_color) << DDLs[i]
+                  << "\t*Today" << Color::RESET << "\n";
       } else {
-        std::cout << colorMap[currentTheme.upcoming_color] << DDLs[i]
+        std::cout << colorMap.at(currentTheme.upcoming_color) << DDLs[i]
                   << Color::RESET << "\n";
       }
     }
@@ -201,8 +202,8 @@ Theme InteractionManager::askUserTheme() {
       std::cout << "Invalid color. Please enter a valid color for Done: ";
     }
   } while (colorMap.find(done_color) == colorMap.end());
-  std::cout << colorMap[done_color] << "This is how the Done color looks like"
-            << Color::RESET << "\n";
+  std::cout << colorMap.at(done_color)
+            << "This is how the Done color looks like" << Color::RESET << "\n";
   std::cout << "Overdue: ";
   do {
     std::getline(std::cin, overdue_color);
@@ -210,7 +211,7 @@ Theme InteractionManager::askUserTheme() {
       std::cout << "Invalid color. Please enter a valid color for Overdue: ";
     }
   } while (colorMap.find(overdue_color) == colorMap.end());
-  std::cout << colorMap[overdue_color]
+  std::cout << colorMap.at(overdue_color)
             << "This is how the Overdue color looks like" << Color::RESET
             << "\n";
   std::cout << "Today: ";
@@ -220,8 +221,8 @@ Theme InteractionManager::askUserTheme() {
       std::cout << "Invalid color. Please enter a valid color for Today: ";
     }
   } while (colorMap.find(today_color) == colorMap.end());
-  std::cout << colorMap[today_color] << "This is how the Today color looks like"
-            << Color::RESET << "\n";
+  std::cout << colorMap.at(today_color)
+            << "This is how the Today color looks like" << Color::RESET << "\n";
   std::cout << "Upcoming: ";
   do {
     std::getline(std::cin, upcoming_color);
@@ -229,7 +230,7 @@ Theme InteractionManager::askUserTheme() {
       std::cout << "Invalid color. Please enter a valid color for Upcoming: ";
     }
   } while (colorMap.find(upcoming_color) == colorMap.end());
-  std::cout << colorMap[upcoming_color]
+  std::cout << colorMap.at(upcoming_color)
             << "This is how the Upcoming color looks like" << Color::RESET
             << "\n";
   currentTheme = {done_color, overdue_color, today_color, upcoming_color};

@@ -1,7 +1,10 @@
 #include "../include/util.h"
 
 #include <ctime>
+#include <cctype>
 #include <stdexcept>
+
+#include "../include/Types.h"
 
 namespace {
 std::tm local_tm(std::time_t t = std::time(nullptr)) {

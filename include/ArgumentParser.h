@@ -2,7 +2,10 @@
 #include <string>
 #include <vector>
 
-#include "Types.h"
+struct AddOptions;
+struct ListOptions;
+struct DoneOptions;
+struct RemoveOptions;
 
 bool parseAddCommand(const std::vector<std::string>& strs, AddOptions& options);
 bool parseListCommand(const std::vector<std::string>& strs,

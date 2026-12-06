@@ -1,5 +1,6 @@
 #include "../include/ArgumentParser.h"
 
+#include "../include/Types.h"
 #include "../include/util.h"
 
 bool parseAddCommand(const std::vector<std::string>& strs,
