@@ -7,7 +7,6 @@
 #include <string>
 #include <vector>
 
-#include "../include/ArgumentParser.h"
 #include "../include/FileManager.h"
 #include "../include/InteractionManager.h"
 #include "../include/Migration.h"
@@ -16,154 +15,149 @@
 #include "../third_party/CLI11/CLI11.hpp"
 #include "../third_party/nlohmann/json.hpp"
 
-/**
- * @brief 检查第一个参数是否为add/list/done
- * @param 第一个参数
- * @return 是则返回true，否则返回false
- */
-bool vertifyFirstParam(const std::string& s) {
-  if (s == "add" || s == "list" || s == "done" || s == "remove" ||
-      s == "help" || s == "theme") {
-    return true;
-  } else {
-    return false;
-  }
-}
-
 int main(int argc, char** argv) {
-  try {
-    InteractionManager interaction_manager;
-    std::vector<std::string> args;
-    FileManager file_manager;
-    Theme theme;
-    if (file_manager.loadThemeConfig(theme).success) {
-      if (!interaction_manager.setCurrentTheme(theme)) {
-        interaction_manager.setCurrentTheme(
-            interaction_manager.getdefaultTheme());
-      }
-    } else {
+  bool silent = false;
+  CommandStatus final_status = CommandStatus::SUCCEED;
+  InteractionManager interaction_manager;
+  FileManager file_manager;
+  Theme theme;
+  if (file_manager.loadThemeConfig(theme).success) {
+    if (!interaction_manager.setCurrentTheme(theme)) {
+      interaction_manager.setCurrentTheme(
+          interaction_manager.getdefaultTheme());
+    }
+  } else {
+    if (file_manager.checkConfigFilePath()) {
       interaction_manager.printError({CommandStatus::FILE_ERROR,
                                       "ERROR: Failed to load the theme config "
                                       "file. Default theme will be used.",
                                       {}});
-      interaction_manager.setCurrentTheme(
-          interaction_manager.getdefaultTheme());
     }
-    if (!handleTsvToJsonMigration(interaction_manager, file_manager)) {
-      return 1;
-    }
-    for (int i = 0; i < argc; i++) {
-      args.push_back(argv[i]);
-    }
-    if (args.size() < 2) {
-      interaction_manager.printHelp();
-      return 1;
-    }
-    if (!vertifyFirstParam(args[1])) {
-      interaction_manager.printHelp();
-      return 1;
-    }
-    ddlManager manager;
-    std::vector<std::string> strs;
-    for (size_t i = 2; i < args.size(); i++) {
-      strs.push_back(args[i]);
-    }
-    if (strs[strs.size() - 1] == "--silent") {
-      interaction_manager.setSilent(true);
-      strs.pop_back();
-    }
-    CommandResult command_result = {CommandStatus::SUCCEED, "", {}};
-    if (args[1] == "add") {
-      AddOptions options;
-      if (!parseAddCommand(strs, options)) {
-        interaction_manager.printError(
-            {CommandStatus::INVALID_PARAM,
-             "ERROR: Invalid parameters for the add command.",
-             {}});
-        return 1;
-      }
-      interaction_manager.printError(manager.addDDL(
-          options,
-          [&](const std::string& message) {
-            interaction_manager.printWarning(const_cast<std::string&>(message));
-          },
-          [&](const std::string& message) {
-            interaction_manager.printMessage(const_cast<std::string&>(message));
-          }));
-    } else if (args[1] == "list") {
-      if (interaction_manager.isSilent()) {
-        interaction_manager.printError({CommandStatus::INVALID_PARAM,
-                                        "ERROR: The --silent option is not "
-                                        "supported for the list command.",
-                                        {}});
-        return 1;
-      }
-
-      ListOptions options;
-      if (!parseListCommand(strs, options)) {
-        interaction_manager.printError(
-            {CommandStatus::INVALID_PARAM,
-             "ERROR: Invalid parameters for the list command.",
-             {}});
-        return 1;
-      }
-      auto result = manager.listDDL(
-          options, command_result, [&](const std::string& message) {
-            interaction_manager.printWarning(const_cast<std::string&>(message));
-          });
-      if (result.has_value()) {
-        interaction_manager.printDDLList(result.value());
-      } else {
-        interaction_manager.printError(command_result);
-      }
-    } else if (args[1] == "done") {
-      DoneOptions options;
-      if (!parseDoneCommand(strs, options)) {
-        interaction_manager.printError(
-            {CommandStatus::INVALID_PARAM,
-             "ERROR: Invalid parameters for the done command.",
-             {}});
-        return 1;
-      }
-      interaction_manager.printError(manager.doneDDL(options));
-    } else if (args[1] == "remove") {
-      RemoveOptions options;
-      if (!parseRemoveCommand(strs, options)) {
-        interaction_manager.printError(
-            {CommandStatus::INVALID_PARAM,
-             "ERROR: Invalid parameters for the remove command.",
-             {}});
-        return 1;
-      }
-      interaction_manager.printError(
-          manager.removeDDL(options, [&](const std::string& message) {
-            return interaction_manager.askUserConfirm(message);
-          }));
-    } else if (args[1] == "help") {
-      interaction_manager.printHelp();
-    } else if (args[1] == "theme") {
-      Theme theme = interaction_manager.askUserTheme();
-      if (!file_manager.saveThemeConfig(theme)) {
-        std::cerr << "ERROR: Failed to save the theme config file.\n";
-        return 1;
-      }
-    } else {
-      interaction_manager.printHelp();
-      return 1;
-    }
-    return command_result.status == CommandStatus::SUCCEED ? 0 : 1;
-  } catch (const nlohmann::json::parse_error& e) {
-    std::cerr << "JSON parse error: " << e.what() << "\n";
-    return 1;
-  } catch (const std::filesystem::filesystem_error& e) {
-    std::cerr << "File system error: " << e.what() << " (" << e.path1()
-              << ")\n";
-    return 1;
-  } catch (const std::exception& e) {
-    std::cerr << "Error: " << e.what() << "\n";
-    return 1;
-  } catch (...) {
-    std::cerr << "An unknown error occurred.\n";
+    // 如果文件存在才打印错误信息，否则说明是第一次运行，直接使用默认主题
+    interaction_manager.setCurrentTheme(interaction_manager.getdefaultTheme());
+  }
+  if (!handleTsvToJsonMigration(interaction_manager, file_manager)) {
     return 1;
   }
+  std::string tmp_str = "id";
+
+  CLI::App app{"DDL Manager"};
+  argv = app.ensure_utf8(argv);
+  AddOptions add_options;
+  ListOptions list_options;
+  DoneOptions done_options;
+  RemoveOptions remove_options;
+  auto* add_cmd = app.add_subcommand("add", "Add a new DDL");
+  add_cmd->add_option("title", add_options.title, "Title of the DDL")
+      ->required();
+  add_cmd->add_option("--due", add_options.due_date, "Due date of the DDL")
+      ->required();
+  add_cmd->add_option("--tag", add_options.tag_title, "Tag of the DDL");
+  add_cmd->add_flag("-q,--silent", silent, "Silent mode (no output)");
+  add_cmd->callback([&]() {
+    interaction_manager.setSilent(silent);
+    ddlManager manager;
+    auto command_result = manager.addDDL(
+        add_options,
+        [&](const std::string& message) {
+          interaction_manager.printWarning(message);
+        },
+        [&](const std::string& message) {
+          interaction_manager.printMessage(message);
+        });
+    interaction_manager.printError(command_result);
+    final_status = command_result.status;
+  });
+  auto* list_cmd = app.add_subcommand("list", "List DDLs");
+  list_cmd->add_option("--due", list_options.due_date, "Filter by due date");
+  list_cmd->add_option("--tag", list_options.tag_title, "Filter by tag");
+  list_cmd->add_option("--sort", tmp_str, "Sort by (id, deadline, status)")
+      ->check(CLI::IsMember({"id", "deadline", "status"}));
+  list_cmd->callback([&]() {
+    ddlManager manager;
+    if (tmp_str == "id") {
+      list_options.sort_by = SortBy::ID;
+    } else if (tmp_str == "deadline") {
+      list_options.sort_by = SortBy::DEADLINE;
+    } else if (tmp_str == "status") {
+      list_options.sort_by = SortBy::STATUS;
+    }
+    CommandResult command_result = {CommandStatus::FAIL, "", {}};
+    auto result = manager.listDDL(
+        list_options, command_result, [&](const std::string& message) {
+          interaction_manager.printWarning(const_cast<std::string&>(message));
+        });
+    if (result.has_value()) {
+      interaction_manager.printDDLList(result.value());
+    } else {
+      interaction_manager.printError(command_result);
+    }
+    final_status = command_result.status;
+  });
+
+  auto* done_cmd = app.add_subcommand("done", "Mark a DDL as done");
+  done_cmd->add_option("--id", done_options.id, "ID of the DDL to mark as done")
+      ->required();
+  done_cmd->add_flag("-q,--silent", silent, "Silent mode (no output)");
+  done_cmd->callback([&]() {
+    interaction_manager.setSilent(silent);
+    ddlManager manager;
+    auto command_result = manager.doneDDL(done_options);
+    interaction_manager.printError(command_result);
+    final_status = command_result.status;
+  });
+  auto* remove_cmd = app.add_subcommand("remove", "Remove a DDL");
+  auto* id_opt = remove_cmd->add_option("--id", remove_options.id,
+                                        "ID of the DDL to remove");
+  auto* done_opt = remove_cmd->add_flag("--done", remove_options.remove_done,
+                                        "Remove all done DDLs");
+  remove_cmd->add_flag("-q,--silent", silent, "Silent mode (no output)");
+
+  id_opt->excludes(done_opt);
+  done_opt->excludes(id_opt);
+  remove_cmd->callback([&]() {
+    if (id_opt->count() == 0 && !remove_options.remove_done) {
+      interaction_manager.printError(
+          {CommandStatus::INVALID_PARAM,
+           "ERROR: Either --id or --done must be specified.",
+           {}});
+      return;
+      // INVALID_PARAM / LACK_PARAM
+    }
+    interaction_manager.setSilent(silent);
+    ddlManager manager;
+    auto command_result =
+        manager.removeDDL(remove_options, [&](const std::string& message) {
+          return interaction_manager.askUserConfirm(message);
+        });
+    interaction_manager.printError(command_result);
+    final_status = command_result.status;
+  });
+  auto* theme_cmd =
+      app.add_subcommand("theme", "Set the theme for the application");
+  theme_cmd->callback([&]() {
+    theme = interaction_manager.askUserTheme();
+    if (!file_manager.saveThemeConfig(theme)) {
+      interaction_manager.printError({CommandStatus::FILE_ERROR,
+                                      "ERROR: Failed to save the theme config "
+                                      "file.",
+                                      {}});
+      final_status = CommandStatus::FILE_ERROR;
+    }
+  });
+  try {
+    app.require_subcommand(1);  // Require at least one subcommand
+    CLI11_PARSE(app, argc, argv);
+  } catch (const std::exception& e) {
+    interaction_manager.printError(
+        {CommandStatus::FAIL, std::string("ERROR: ") + e.what(), {}});
+    return 1;
+  } catch (...) {
+    interaction_manager.printError(
+        {CommandStatus::FAIL, "ERROR: Unknown exception.", {}});
+    return 1;
+  }
+  return final_status == CommandStatus::SUCCEED
+             ? 0
+             : static_cast<int>(final_status);
 }

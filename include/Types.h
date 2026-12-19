@@ -10,7 +10,8 @@ enum class CommandStatus {
   NOT_FOUND = 3,
   ALREADY_DONE = 4,
   ID_REUSED = 5,
-  FILE_ERROR = 6
+  FILE_ERROR = 6,
+  FAIL = 7
 };
 
 enum class Os { Windows, Linux };
@@ -61,7 +62,7 @@ struct AddOptions {
 };
 
 struct ListOptions {
-  Date due_date;
+  std::string due_date;
   std::string tag_title = "Undetermined";
   SortBy sort_by = SortBy::ID;
 };
@@ -71,6 +72,6 @@ struct DoneOptions {
 };
 
 struct RemoveOptions {
-  int id;
-  bool remove_done;
+  int id = -1;
+  bool remove_done = 0;
 };

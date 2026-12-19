@@ -57,6 +57,29 @@ bool cmpStatus(const DDL& a, const DDL& b) {
 CommandResult ddlManager::addDDL(AddOptions const& options,
                                  const WarningCallback& warnUser,
                                  const FeedBackCallback& feedback) {
+  AddOptions options_copy = options;  // 创建一个副本以便修改
+  if (options_copy.title.empty()) {
+    return CommandResult{
+        CommandStatus::INVALID_PARAM, "ERROR: The title cannot be empty.", {}};
+  }
+  if (hasInvalidCharacters(options_copy.title)) {
+    return CommandResult{CommandStatus::INVALID_PARAM,
+                         "ERROR: The title contains invalid characters.",
+                         {}};
+  }
+  if (!checkDate(options_copy.due_date)) {
+    return CommandResult{
+        CommandStatus::INVALID_PARAM, "ERROR: The due date is invalid.", {}};
+  }
+  if (options_copy.tag_title.empty()) {
+    options_copy.tag_title = "Undetermined";
+  }
+  if (hasInvalidCharacters(options_copy.tag_title)) {
+    return CommandResult{CommandStatus::INVALID_PARAM,
+                         "ERROR: The tag title contains invalid characters.",
+                         {}};
+  }
+
   FileManager file_manager{};
   std::vector<DDL> DDLs;
   FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
@@ -75,14 +98,15 @@ CommandResult ddlManager::addDDL(AddOptions const& options,
     }
     next_id++;
   }
-  DDLs.push_back(DDL(next_id, options.title, getNumberDate(options.due_date),
-                     options.tag_title, false));
+  DDLs.push_back(DDL(next_id, options_copy.title,
+                     getNumberDate(options_copy.due_date),
+                     options_copy.tag_title, false));
   if (!file_manager.saveAllToJSON(DDLs)) {
     return CommandResult{CommandStatus::FILE_ERROR, load_result.error_message,
                          load_result.warnings};
   }
-  feedback(std::to_string(next_id) + "\t" + options.title + "\t" +
-           options.due_date + "\t" + options.tag_title + "\t0");
+  feedback(std::to_string(next_id) + "\t" + options_copy.title + "\t" +
+           options_copy.due_date + "\t" + options_copy.tag_title + "\t0");
   return CommandResult{CommandStatus::SUCCEED, load_result.error_message,
                        load_result.warnings};
 }
@@ -90,6 +114,18 @@ CommandResult ddlManager::addDDL(AddOptions const& options,
 std::optional<std::vector<DDL>> ddlManager::listDDL(
     const ListOptions& options, CommandResult& command_result,
     const WarningCallback& warnUser) {
+  if (!options.tag_title.empty() && hasInvalidCharacters(options.tag_title)) {
+    return std::nullopt;
+  }
+  if (!options.due_date.empty() && !checkDate(options.due_date)) {
+    return std::nullopt;
+  }
+  Date due_date;
+  if (!options.due_date.empty()) {
+    due_date = getNumberDate(options.due_date);
+  }
+   
+
   FileManager file_manager{};
   std::vector<DDL> DDLs;
   FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
@@ -100,16 +136,14 @@ std::optional<std::vector<DDL>> ddlManager::listDDL(
   }
   warnUser(warnReuse(DDLs).value_or(""));
   std::vector<DDL> filtered_DDLs;
-  if (options.tag_title == "Undetermined" && options.due_date.year_ == 0 &&
-      options.due_date.month_ == 0 &&
-      options.due_date.mday_ == 0) {  // no fliter
+  if (options.tag_title == "Undetermined" && due_date.year_ == 0 &&
+      due_date.month_ == 0 && due_date.mday_ == 0) {  // no fliter
     command_result = {CommandStatus::SUCCEED, load_result.error_message,
                       load_result.warnings};
     filtered_DDLs = DDLs;
   } else if (options.tag_title == "Undetermined" &&
-             (options.due_date.year_ != 0 || options.due_date.month_ != 0 ||
-              options.due_date.mday_ != 0)) {  // fliter by due date
-    Date due_date = options.due_date;
+             (due_date.year_ != 0 || due_date.month_ != 0 ||
+              due_date.mday_ != 0)) {  // fliter by due date
     command_result = {CommandStatus::SUCCEED, load_result.error_message,
                       load_result.warnings};
 
@@ -139,6 +173,11 @@ std::optional<std::vector<DDL>> ddlManager::listDDL(
 }
 
 CommandResult ddlManager::doneDDL(const DoneOptions& options) {
+  if (options.id <= 0) {
+    return CommandResult{CommandStatus::INVALID_PARAM,
+                         "ERROR: The id must be a positive integer.",
+                         {}};
+  }
   int id = options.id;
   FileManager file_manager{};
   std::vector<DDL> DDLs;
@@ -187,6 +226,11 @@ CommandResult ddlManager::doneDDL(const DoneOptions& options) {
 
 CommandResult ddlManager::removeDDL(const RemoveOptions& options,
                                     const ConfirmCallback& askUserConfirm) {
+  if (options.id <= 0 && !options.remove_done) {
+    return CommandResult{CommandStatus::INVALID_PARAM,
+                         "ERROR: The id must be a positive integer.",
+                         {}};
+  }
   FileManager file_manager{};
   std::vector<DDL> DDLs;
   FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
