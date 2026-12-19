@@ -1,1 +1,10 @@
 * text=auto
+third_party/** linguist-vendored
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.mp4 binary
+*.avi binary
+*.exe binary

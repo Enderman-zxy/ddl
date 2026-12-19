@@ -13,6 +13,7 @@
 #include "../include/Migration.h"
 #include "../include/Types.h"
 #include "../include/ddlManager.h"
+#include "../third_party/CLI11/CLI11.hpp"
 #include "../third_party/nlohmann/json.hpp"
 
 /**
