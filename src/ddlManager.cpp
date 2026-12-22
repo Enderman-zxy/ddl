@@ -124,7 +124,6 @@ std::optional<std::vector<DDL>> ddlManager::listDDL(
   if (!options.due_date.empty()) {
     due_date = getNumberDate(options.due_date);
   }
-   
 
   FileManager file_manager{};
   std::vector<DDL> DDLs;
@@ -301,4 +300,98 @@ CommandResult ddlManager::removeDDL(const RemoveOptions& options,
       return command_result;
     }
   }
+}
+
+CommandResult ddlManager::changeDDL(const ChangeOptions& options,
+                                    const ConfirmCallback& askUserConfirm,
+                                    const FeedBackCallback& feedback) {
+  if (options.id <= 0) {
+    return CommandResult{CommandStatus::INVALID_PARAM,
+                         "ERROR: The id must be a positive integer.",
+                         {}};
+  }
+  if (!options.new_title && !options.new_due_date && !options.new_tag_title) {
+    return CommandResult{CommandStatus::INVALID_PARAM,
+                         "ERROR: At least one of new_title, new_due_date, or "
+                         "new_tag_title must be specified.",
+                         {}};
+  }
+  FileManager file_manager{};
+  std::vector<DDL> DDLs;
+  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  CommandResult command_result;
+  if (!load_result.success) {
+    command_result = {CommandStatus::FILE_ERROR, load_result.error_message,
+                      load_result.warnings};
+    return command_result;
+  }
+  command_result.warnings = load_result.warnings;
+  std::vector<int> id_reuse_checker;
+  for (size_t i = 0; i < DDLs.size(); i++) {
+    if (DDLs[i].id_ == options.id) {
+      id_reuse_checker.push_back(i);
+    }
+  }
+  if (id_reuse_checker.size() > 1) {
+    command_result.status = CommandStatus::ID_REUSED;
+    command_result.error_message =
+        "ERROR: The id " + std::to_string(options.id) + " is reused in the file.";
+    return command_result;
+  }
+  if (id_reuse_checker.size() == 0) {
+    command_result.status = CommandStatus::NOT_FOUND;
+    command_result.error_message =
+        "ERROR: The id " + std::to_string(options.id) + " is not found in the file.";
+    return command_result;
+  }
+  int index = id_reuse_checker[0];
+  if (options.new_title) {
+    if (options.new_title->empty()) {
+      return CommandResult{CommandStatus::INVALID_PARAM,
+                           "ERROR: The new title cannot be empty.", {}};
+    }
+    if (hasInvalidCharacters(*options.new_title)) {
+      return CommandResult{CommandStatus::INVALID_PARAM,
+                           "ERROR: The new title contains invalid characters.",
+                           {}};
+    }
+    DDLs[index].title_ = *options.new_title;
+  }
+  if (options.new_due_date) {
+    if (!checkDate(*options.new_due_date)) {
+      return CommandResult{CommandStatus::INVALID_PARAM,
+                           "ERROR: The new due date is invalid.", {}};
+    }
+    if (!askUserConfirm("Are you sure to change the due date?")) {
+      command_result.status = CommandStatus::CANCELED;
+      command_result.error_message = "ERROR: The operation is canceled.";
+      return command_result;
+    }
+    DDLs[index].deadline_ = getNumberDate(*options.new_due_date);
+  }
+  if (options.new_tag_title) {
+    if (options.new_tag_title->empty()) {
+      DDLs[index].tagTitle_ = "Undetermined";
+    } else {
+      if (hasInvalidCharacters(*options.new_tag_title)) {
+        return CommandResult{CommandStatus::INVALID_PARAM,
+                             "ERROR: The new tag title contains invalid characters.",
+                             {}};
+      }
+      DDLs[index].tagTitle_ = *options.new_tag_title;
+    }
+  }
+  if (!file_manager.saveAllToJSON(DDLs)) {
+    command_result.status = CommandStatus::FILE_ERROR;
+    command_result.error_message = "ERROR: Fail to save the file.";
+    return command_result;
+  }
+  feedback(std::to_string(DDLs[index].id_) + "\t" + DDLs[index].title_ + "\t" +
+           std::to_string(DDLs[index].deadline_.year_) + "-" +
+           std::to_string(DDLs[index].deadline_.month_) + "-" +
+           std::to_string(DDLs[index].deadline_.mday_) + "\t" +
+           DDLs[index].tagTitle_ + "\t" +
+           std::to_string(DDLs[index].done_));
+  command_result.status = CommandStatus::SUCCEED;
+  return command_result;
 }

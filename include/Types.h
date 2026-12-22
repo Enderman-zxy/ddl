@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <optional>
 
 enum class CommandStatus {
   SUCCEED = 0,
@@ -74,4 +75,11 @@ struct DoneOptions {
 struct RemoveOptions {
   int id = -1;
   bool remove_done = 0;
+};
+
+struct ChangeOptions {
+  int id = -1;
+  std::optional<std::string> new_title;
+  std::optional<std::string> new_due_date;
+  std::optional<std::string> new_tag_title;
 };

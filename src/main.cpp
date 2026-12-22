@@ -46,6 +46,7 @@ int main(int argc, char** argv) {
   ListOptions list_options;
   DoneOptions done_options;
   RemoveOptions remove_options;
+  ChangeOptions change_options;
   auto* add_cmd = app.add_subcommand("add", "Add a new DDL");
   add_cmd->add_option("title", add_options.title, "Title of the DDL")
       ->required();
@@ -149,6 +150,36 @@ int main(int argc, char** argv) {
       final_status = CommandStatus::FILE_ERROR;
     }
   });
+
+  // change ddl cmd
+  // use: ddl change --id <id> --title <new_title> --due <new_due_date> --tag
+  // <new_tag> it can change any combination of title, due date, and tag, but at
+  // least one must be specified
+  auto* change_cmd = app.add_subcommand("change", "Change a DDL");
+  change_cmd->add_option("--id", change_options.id, "ID of the DDL to change")
+      ->required();
+  change_cmd->add_option("--title", change_options.new_title,
+                         "New title of the DDL");
+  change_cmd->add_option("--due", change_options.new_due_date,
+                         "New due date of the DDL");
+  change_cmd->add_option("--tag", change_options.new_tag_title,
+                         "New tag of the DDL");
+  change_cmd->add_flag("-q,--silent", silent, "Silent mode (no output)");
+  change_cmd->callback([&]() {
+    interaction_manager.setSilent(silent);
+    ddlManager manager;
+    auto command_result = manager.changeDDL(
+        change_options,
+        [&](const std::string& message) {
+          return interaction_manager.askUserConfirm(message);
+        },
+        [&](const std::string& message) {
+          interaction_manager.printMessage(message);
+        });
+    interaction_manager.printError(command_result);
+    final_status = command_result.status;
+  });
+
   try {
     app.require_subcommand(1);  // Require at least one subcommand
     CLI11_PARSE(app, argc, argv);

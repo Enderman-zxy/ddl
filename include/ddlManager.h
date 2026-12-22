@@ -22,7 +22,12 @@ class ddlManager {
   CommandResult doneDDL(const DoneOptions& options);
   CommandResult removeDDL(const RemoveOptions& options,
                           const ConfirmCallback& askUserConfirm);
-
+  CommandResult changeDDL(const ChangeOptions& options,
+                            const ConfirmCallback& askUserConfirm,
+                            const FeedBackCallback& feedback);
+                            // if the user change the due date, ask the user to confirm
+                            // if the id is reused, refuse the change
+                            // after the change, feedback is needed
  private:
 };
 
