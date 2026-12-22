@@ -39,7 +39,6 @@ int main(int argc, char** argv) {
   if (!handleTsvToJsonMigration(interaction_manager, file_manager)) {
     return 1;
   }
-  std::string tmp_str = "id";
 
   CLI::App app{"DDL Manager"};
   argv = app.ensure_utf8(argv);
@@ -68,6 +67,8 @@ int main(int argc, char** argv) {
     interaction_manager.printError(command_result);
     final_status = command_result.status;
   });
+
+  std::string tmp_str = "id";
   auto* list_cmd = app.add_subcommand("list", "List DDLs");
   list_cmd->add_option("--due", list_options.due_date, "Filter by due date");
   list_cmd->add_option("--tag", list_options.tag_title, "Filter by tag");
@@ -89,10 +90,11 @@ int main(int argc, char** argv) {
         });
     if (result.has_value()) {
       interaction_manager.printDDLList(result.value());
+      final_status = CommandStatus::SUCCEED;
     } else {
       interaction_manager.printError(command_result);
+      final_status = command_result.status;
     }
-    final_status = command_result.status;
   });
 
   auto* done_cmd = app.add_subcommand("done", "Mark a DDL as done");
@@ -106,13 +108,13 @@ int main(int argc, char** argv) {
     interaction_manager.printError(command_result);
     final_status = command_result.status;
   });
+
   auto* remove_cmd = app.add_subcommand("remove", "Remove a DDL");
   auto* id_opt = remove_cmd->add_option("--id", remove_options.id,
                                         "ID of the DDL to remove");
   auto* done_opt = remove_cmd->add_flag("--done", remove_options.remove_done,
                                         "Remove all done DDLs");
   remove_cmd->add_flag("-q,--silent", silent, "Silent mode (no output)");
-
   id_opt->excludes(done_opt);
   done_opt->excludes(id_opt);
   remove_cmd->callback([&]() {
@@ -121,6 +123,7 @@ int main(int argc, char** argv) {
           {CommandStatus::INVALID_PARAM,
            "ERROR: Either --id or --done must be specified.",
            {}});
+      final_status = CommandStatus::INVALID_PARAM;
       return;
       // INVALID_PARAM / LACK_PARAM
     }
@@ -133,6 +136,7 @@ int main(int argc, char** argv) {
     interaction_manager.printError(command_result);
     final_status = command_result.status;
   });
+
   auto* theme_cmd =
       app.add_subcommand("theme", "Set the theme for the application");
   theme_cmd->callback([&]() {
