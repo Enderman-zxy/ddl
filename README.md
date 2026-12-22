@@ -29,24 +29,24 @@ Please download the latest release from [**release page**](https://github.com/En
 
 Common explanation of the commands:
 - The context in the `[]` means that they are optional.
-- `""` is required for ddl title and tag title with spaces or `\`. For the titles without spaces or `\`, `""` is not required.
+- `""` is required for ddl title and tag with spaces or `\`. For the titles without spaces or `\`, `""` is not required.
 - `--silent` or `-q` is an optional parameter that can be used in the `add`, `done`, and `remove` commands. If used, the program will not print "Succeed" when the command is executed successfully. The information of the ddl you added will still be printed in the `add` command. However, this option is not supported in the `list` command. 
 
 ### add command
 In Linux or MacOS:
 ```bash
-./build/ddl add "ddl title" --due "yyyy-mm-dd" [--tag "tag title"] [--silent]/[-q]
+./build/ddl add "ddl title" --due "yyyy-mm-dd" [--tag "tag"] [--silent]/[-q]
 ```
 In Windows:
 ```powershell
-build\ddl.exe add "ddl title" --due "yyyy-mm-dd" [--tag "tag title"] [--silent]/[-q]
+build\ddl.exe add "ddl title" --due "yyyy-mm-dd" [--tag "tag"] [--silent]/[-q]
 ```
-- If the command does not have `--tag` and tag title, the default tag will be `Undetermined`.
+- If the command does not have `--tag` and tag, the default tag will be `Undetermined`.
 
 ### list command
 In Linux or MacOS:
 ``` bash
-./build/ddl list [--tag "tag title"]/[--due yyyy-mm-dd] [--sort id/deadline/status]
+./build/ddl list [--tag "tag"]/[--due yyyy-mm-dd] [--sort id/deadline/status]
 ```
 or
 ``` bash
@@ -54,13 +54,13 @@ or
 ```
 In Windows:
 ``` powershell
-build\ddl.exe list [--tag "tag title"]/[--due yyyy-mm-dd] [--sort id/deadline/status]
+build\ddl.exe list [--tag "tag"]/[--due yyyy-mm-dd] [--sort id/deadline/status]
 ```
 or
 ``` powershell
 build\ddl.exe list [--sort id/deadline/status]
 ```
-- `tag title` is the tag of the DDLs you want to list, for example: `math`, `cs`, `project`, etc.
+- `tag` is the tag of the DDLs you want to list, for example: `math`, `cs`, `project`, etc.
 - `yyyy-mm-dd` is the due date of the DDLs you want to list, for example: `2024-06-30`, `2024-07-01`, etc.
 - sort can be `id`, `deadline`, or `status`. The default sort is by `id`.
 
@@ -111,6 +111,16 @@ Supported colors: red, orange, yellow, green, blue, magenta, purple, cyan, gray.
 - upcoming: green
 If you want to add other colors, please submit a pull request, an issue, or contact me directly. Thank you for your contribution.
 
+### change command
+In Linux or MacOS:
+``` bash
+./build/ddl change --id id [--title "new title"] [--due "new due date"] [--tag "new tag"] [--silent]/[-q]
+```
+In Windows:
+``` powershell
+build\ddl.exe change --id id [--title "new title"] [--due "new due date"] [--tag "new tag"] [--silent]/[-q]
+```
+title, due and tag are optional, but at least one of them are required. They can be combined together at any order.
 
 ## File storage
 All the DDLs will be saved in a file named `data.json` in the directory `~/.ddl/` in Linux or `C:\Users\<username>\.ddl\` in Windows, where `<username>` is your username in the system.
@@ -145,18 +155,18 @@ cmake --build build
 In Linux or MacOS:
 ``` bash
 mkdir -p build
-g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp src/InteractionManager.cpp src/Migration.cpp src/ArgumentParser.cpp -o build/ddl
+g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp src/InteractionManager.cpp src/Migration.cpp -o build/ddl
 ```
 In Windows, if your PC has Visual Studio installed, you can build the project with the following command in PowerShell:
 ``` powershell
 mkdir build
-cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp src\ArgumentParser.cpp
+cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp
 build\ddl.exe
 ```
 In Windows, if you do not have Visual Studio installed, you can build the project with the following command in PowerShell (make sure you have installed MinGW and added it to the PATH):
 ``` powershell
 mkdir build
-g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp src\ArgumentParser.cpp -o build\ddl.exe
+g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp -o build\ddl.exe
 build\ddl.exe
 ``` 
 

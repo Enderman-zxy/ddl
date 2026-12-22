@@ -27,25 +27,25 @@
 
 命令的常见说明：
 - `[]` 中的内容表示它们是可选的。
-- `""` 是在 DDL 标题和标签标题中包含空格或 `\` 时所必需的。对于没有空格或 `\` 的标题，则不需要 `""`。
+- `""` 是在 DDL 标题和标签中包含空格或 `\` 时所必需的。对于没有空格或 `\` 的标题，则不需要 `""`。
 - `--silent` 或 `-q` 是一个可选参数，可用于 `add`、`done` 和 `remove` 命令。如果使用，程序在命令成功执行时将不会打印 "Succeed"。在 `add` 命令中，你添加的 ddl 的信息仍然会被打印出来。但是，这个选项在 `list` 命令中不支持。
-- 以下命令中的中文如“标题”“标签标题”仅用于说明，实际使用时请使用英文。
+- 以下命令中的中文如“标题”“标签”仅用于说明，实际使用时请使用英文。
 
 ### add 命令
 在 Linux 或 MacOS 中：
 ```bash
-./build/ddl add "ddl 标题" --due "yyyy-mm-dd" [--tag "标签标题"] [--silent]/[-q]
+./build/ddl add "ddl 标题" --due "yyyy-mm-dd" [--tag "标签"] [--silent]/[-q]
 ```
 在 Windows 中：
 ```powershell
-build\ddl.exe add "ddl 标题" --due "yyyy-mm-dd" [--tag "标签标题"] [--silent]/[-q]
+build\ddl.exe add "ddl 标题" --due "yyyy-mm-dd" [--tag "标签"] [--silent]/[-q]
 ```
-- 如果命令没有 `--tag` 和标签标题，则默认标签将为 `Undetermined`。
+- 如果命令没有 `--tag` 和标签，则默认标签将为 `Undetermined`。
 
 ### list 命令
 在 Linux 或 MacOS 中：
 ``` bash
-./build/ddl list [--tag "标签标题"]/[--due yyyy-mm-dd] [--sort id/deadline/status]
+./build/ddl list [--tag "标签"]/[--due yyyy-mm-dd] [--sort id/deadline/status]
 ```
 或者
 ``` bash
@@ -53,13 +53,13 @@ build\ddl.exe add "ddl 标题" --due "yyyy-mm-dd" [--tag "标签标题"] [--sile
 ```
 在 Windows 中：
 ``` powershell
-build\ddl.exe list [--tag "标签标题"]
+build\ddl.exe list [--tag "标签"]
 ```
 或者
 ``` powershell
 build\ddl.exe list [--sort id/deadline/status]
 ```
-- `标签标题` 是你想要列出的 DDL 的标签，例如：`math`、`cs`、`project` 等。
+- `标签` 是你想要列出的 DDL 的标签，例如：`math`、`cs`、`project` 等。
 - `yyyy-mm-dd` 是你想要列出的 DDL 的截止日期，例如：`2024-06-30`、`2024-07-01` 等。
 - sort 可以是 `id`、`deadline` 或 `status`。默认排序方式是按 `id` 排序。
 
@@ -108,6 +108,19 @@ build\ddl.exe theme
 - 逾期: 品红色
 - 今天: 橙色
 - 未来: 绿色
+如果你想要添加其他颜色，请提交 pull request、issue 或直接联系我。感谢你的贡献。
+
+### change 命令
+在 Linux 或 MacOS 中：
+``` bash
+./build/ddl change --id id [--title "新标题"] [--due "新截止日期"] [--tag "新标签"] [--silent]/[-q]
+```
+在 Windows 中：
+```powershell
+build\ddl.exe change --id id [--title "新标题"] [--due "新截止日期"] [--tag "新标签"] [--silent]/[-q]
+```
+- title、due 和 tag 是可选的，但至少需要其中一个。它们可以以任意顺序组合在一起。
+
 
 ## 文件存储
 所有的 DDL 将会被保存在 Linux 的 `~/.ddl/data.json` 文件中，或者 Windows 的 `C:\Users\<username>\.ddl\data.json` 文件中，其中 `<username>` 是你在系统中的用户名。
@@ -143,17 +156,17 @@ cmake --build build
 在 Linux 或 MacOS 中：
 ``` bash
 mkdir -p build
-g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp src/InteractionManager.cpp src/Migration.cpp src/ArgumentParser.cpp -o build/ddl
+g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp src/InteractionManager.cpp src/Migration.cpp -o build/ddl
 ```
 在 Windows 中，如果你安装了 Visual Studio，你可以在 PowerShell 中使用以下命令来构建项目：
 ```powershell
 mkdir build
-cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp src\ArgumentParser.cpp
+cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp
 build\ddl.exe
 ```
 如果你没有安装 Visual Studio，你可以在 PowerShell 中使用以下命令来构建项目（确保你已经安装了 MinGW 并将其添加到 PATH 中）：
 ```powershell
 mkdir build
-g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp src\ArgumentParser.cpp -o build\ddl.exe
+g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp -o build\ddl.exe
 build\ddl.exe
 ```
