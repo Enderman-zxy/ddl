@@ -6,7 +6,7 @@ A simple command line tool to manage your DDLs (Deadlines).
 
 [![build](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml/badge.svg)](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml)
 
-⚠️ **Note** : Chinese is not supported in Windows yet, so don't use Chinese in the title or tag of the DDLs, otherwise the program may crash. Welcome to submit a pull request to add Chinese support. Thank you for your contribution.
+⚠️ **Note** : Chinese is completely supported in Linux and MacOS, but not fully supported in Windows if your Windows username contains Chinese characters. (Because the CLI11 library is used and ensure_utf8 is enabled, Chinese characters can be used in the title and tag of DDLs.)
 
 ## Download
 Please download the latest release from [**release page**](https://github.com/Enderman-zxy/ddl/releases)

@@ -6,7 +6,7 @@
 
 [![build](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml/badge.svg)](https://github.com/Enderman-zxy/ddl/actions/workflows/ci.yml)
 
-⚠️ **注意** : 目前 Windows 端不支持中文，所以请不要在 DDL 的标题或标签中使用中文，否则程序可能会崩溃。欢迎提交 pull request 来添加中文支持。感谢你的贡献。
+⚠️ **注意** : 在 Linux 和 MacOS 中完全支持中文。但是在 Windows 中，如果你的 Windows 用户名包含中文字符，程序可能无法正常工作。（由于使用了 CLI11 库且 ensure_utf8，所以 ddl 的标题和标签中可以包含中文字符）
 
 ## 下载
 请从 [**release 页面**](https://github.com/Enderman-zxy/ddl/releases) 下载最新的 release
