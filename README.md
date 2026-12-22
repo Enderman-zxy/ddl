@@ -109,6 +109,7 @@ Supported colors: red, orange, yellow, green, blue, magenta, purple, cyan, gray.
 - overdue: magenta
 - today: orange
 - upcoming: green
+
 If you want to add other colors, please submit a pull request, an issue, or contact me directly. Thank you for your contribution.
 
 ### change command
