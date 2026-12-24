@@ -1,8 +1,8 @@
 #pragma once
 
+#include <iomanip>
 #include <ostream>
 #include <string>
-#include <iomanip>
 #include <vector>
 
 #include "Types.h"
@@ -15,30 +15,29 @@ constexpr Os currentOs() noexcept {
 #endif
 }
 
-
 inline std::ostream& operator<<(std::ostream& os, const Date& T) {
-  os << std::setfill('0') << std::setw(4) << T.year_ << "-"
-     << std::setw(2) << T.month_ << "-" << std::setw(2) << T.mday_;
+  os << std::setfill('0') << std::setw(4) << T.year_ << "-" << std::setw(2)
+     << T.month_ << "-" << std::setw(2) << T.mday_;
   return os;
 }
 
 struct DDL {
   DDL() = delete;
-  DDL(int id, std::string title, Date deadline, std::string tagTitle, bool done)
+  DDL(int id, std::string title, Date deadline, std::string tag, bool done)
       : id_(id),
         title_(title),
         deadline_(deadline),
-        tagTitle_(tagTitle),
+        tag_(tag),
         done_(done) {}
   int id_;
   std::string title_;
   Date deadline_;
-  std::string tagTitle_;
+  std::string tag_;
   bool done_ = 0;
 };
 
 inline std::ostream& operator<<(std::ostream& os, const DDL& T) {
-  os << T.id_ << "\t" << T.title_ << "\t" << T.deadline_ << "\t" << T.tagTitle_
+  os << T.id_ << "\t" << T.title_ << "\t" << T.deadline_ << "\t" << T.tag_
      << "\t";
   if (T.done_ == 0) {
     os << "Undone";

@@ -1,8 +1,8 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
-#include <optional>
 
 enum class CommandStatus {
   SUCCEED = 0,
@@ -16,9 +16,9 @@ enum class CommandStatus {
 };
 
 enum class Os { Windows, Linux };
-enum class FileStatus { EMPTY, NO, LF, CRLF };
-enum class MigrationAction { OVERWRITE, APPEND, CANCEL };
-enum class SortBy { ID, DEADLINE, STATUS };
+enum class FileStatus { Empty, No, LF, CRLF };
+enum class MigrationAction { OverWrite, Append, Cancel };
+enum class SortBy { ID, Deadline, Status };
 
 struct Date {
   Date() : year_(0), month_(0), mday_(0) {};
@@ -83,3 +83,4 @@ struct ChangeOptions {
   std::optional<std::string> new_due_date;
   std::optional<std::string> new_tag_title;
 };
+

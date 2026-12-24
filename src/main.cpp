@@ -11,6 +11,7 @@
 #include "../include/InteractionManager.h"
 #include "../include/Migration.h"
 #include "../include/Types.h"
+#include "../include/WebServer.h"
 #include "../include/ddlManager.h"
 #include "../third_party/CLI11/CLI11.hpp"
 #include "../third_party/nlohmann/json.hpp"
@@ -80,9 +81,9 @@ int main(int argc, char** argv) {
     if (tmp_str == "id") {
       list_options.sort_by = SortBy::ID;
     } else if (tmp_str == "deadline") {
-      list_options.sort_by = SortBy::DEADLINE;
+      list_options.sort_by = SortBy::Deadline;
     } else if (tmp_str == "status") {
-      list_options.sort_by = SortBy::STATUS;
+      list_options.sort_by = SortBy::Status;
     }
     CommandResult command_result = {CommandStatus::FAIL, "", {}};
     auto result = manager.listDDL(
@@ -178,6 +179,22 @@ int main(int argc, char** argv) {
         });
     interaction_manager.printError(command_result);
     final_status = command_result.status;
+  });
+
+  auto* web_cmd = app.add_subcommand("web", "Run the web server");
+  bool no_open = false;
+  int port = 0;
+  web_cmd->add_flag("--no-open", no_open,
+                    "Do not open the browser automatically");
+  web_cmd->add_option("--port", port,
+                      "Port to run the web server on (0 = auto-select)");
+  web_cmd->callback([&]() {
+    WebServer web_server;
+    if (!web_server.run(port, !no_open)) {
+      interaction_manager.printError(
+          {CommandStatus::FAIL, "ERROR: Failed to start the web server.", {}});
+      final_status = CommandStatus::FAIL;
+    }
   });
 
   try {

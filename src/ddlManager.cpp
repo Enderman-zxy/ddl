@@ -156,16 +156,16 @@ std::optional<std::vector<DDL>> ddlManager::listDDL(
     command_result = {CommandStatus::SUCCEED, load_result.error_message,
                       load_result.warnings};
     for (const auto& ddl : DDLs) {
-      if (ddl.tagTitle_ == tag_title) {
+      if (ddl.tag_ == tag_title) {
         filtered_DDLs.push_back(ddl);
       }
     }
   }
   if (options.sort_by == SortBy::ID) {
     std::sort(filtered_DDLs.begin(), filtered_DDLs.end(), cmpID);
-  } else if (options.sort_by == SortBy::DEADLINE) {
+  } else if (options.sort_by == SortBy::Deadline) {
     std::sort(filtered_DDLs.begin(), filtered_DDLs.end(), cmpDeadline);
-  } else if (options.sort_by == SortBy::STATUS) {
+  } else if (options.sort_by == SortBy::Status) {
     std::sort(filtered_DDLs.begin(), filtered_DDLs.end(), cmpStatus);
   }
   return filtered_DDLs;
@@ -334,21 +334,24 @@ CommandResult ddlManager::changeDDL(const ChangeOptions& options,
   }
   if (id_reuse_checker.size() > 1) {
     command_result.status = CommandStatus::ID_REUSED;
-    command_result.error_message =
-        "ERROR: The id " + std::to_string(options.id) + " is reused in the file.";
+    command_result.error_message = "ERROR: The id " +
+                                   std::to_string(options.id) +
+                                   " is reused in the file.";
     return command_result;
   }
   if (id_reuse_checker.size() == 0) {
     command_result.status = CommandStatus::NOT_FOUND;
-    command_result.error_message =
-        "ERROR: The id " + std::to_string(options.id) + " is not found in the file.";
+    command_result.error_message = "ERROR: The id " +
+                                   std::to_string(options.id) +
+                                   " is not found in the file.";
     return command_result;
   }
   int index = id_reuse_checker[0];
   if (options.new_title) {
     if (options.new_title->empty()) {
       return CommandResult{CommandStatus::INVALID_PARAM,
-                           "ERROR: The new title cannot be empty.", {}};
+                           "ERROR: The new title cannot be empty.",
+                           {}};
     }
     if (hasInvalidCharacters(*options.new_title)) {
       return CommandResult{CommandStatus::INVALID_PARAM,
@@ -360,7 +363,8 @@ CommandResult ddlManager::changeDDL(const ChangeOptions& options,
   if (options.new_due_date) {
     if (!checkDate(*options.new_due_date)) {
       return CommandResult{CommandStatus::INVALID_PARAM,
-                           "ERROR: The new due date is invalid.", {}};
+                           "ERROR: The new due date is invalid.",
+                           {}};
     }
     if (!askUserConfirm("Are you sure to change the due date?")) {
       command_result.status = CommandStatus::CANCELED;
@@ -371,14 +375,15 @@ CommandResult ddlManager::changeDDL(const ChangeOptions& options,
   }
   if (options.new_tag_title) {
     if (options.new_tag_title->empty()) {
-      DDLs[index].tagTitle_ = "Undetermined";
+      DDLs[index].tag_ = "Undetermined";
     } else {
       if (hasInvalidCharacters(*options.new_tag_title)) {
-        return CommandResult{CommandStatus::INVALID_PARAM,
-                             "ERROR: The new tag title contains invalid characters.",
-                             {}};
+        return CommandResult{
+            CommandStatus::INVALID_PARAM,
+            "ERROR: The new tag title contains invalid characters.",
+            {}};
       }
-      DDLs[index].tagTitle_ = *options.new_tag_title;
+      DDLs[index].tag_ = *options.new_tag_title;
     }
   }
   if (!file_manager.saveAllToJSON(DDLs)) {
@@ -390,8 +395,7 @@ CommandResult ddlManager::changeDDL(const ChangeOptions& options,
            std::to_string(DDLs[index].deadline_.year_) + "-" +
            std::to_string(DDLs[index].deadline_.month_) + "-" +
            std::to_string(DDLs[index].deadline_.mday_) + "\t" +
-           DDLs[index].tagTitle_ + "\t" +
-           std::to_string(DDLs[index].done_));
+           DDLs[index].tag_ + "\t" + std::to_string(DDLs[index].done_));
   command_result.status = CommandStatus::SUCCEED;
   return command_result;
 }

@@ -2,13 +2,15 @@ cmake_minimum_required(VERSION 3.20)
 project(ddl LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Threads REQUIRED)
 # 单配置生成器没指定构建类型时默认 Release，避免手搓出 Debug 版
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 add_executable(ddl src/main.cpp src/ddlManager.cpp src/FileManager.cpp
   src/util.cpp
-  src/InteractionManager.cpp src/Migration.cpp)
+  src/InteractionManager.cpp src/Migration.cpp src/WebServer.cpp)
+target_link_libraries(ddl PRIVATE Threads::Threads)
 if(MSVC)
   # -Wall/-Wextra 是 GCC/Clang 写法，msvc 会当成 /Wall 和一个不认识的 /Wextra
   target_compile_options(ddl PRIVATE /W4 /utf8)

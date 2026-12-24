@@ -170,11 +170,11 @@ MigrationAction InteractionManager::askUserMigrationAction() {
     std::string input;
     std::getline(std::cin, input);
     if (input == "o" || input == "O") {
-      return MigrationAction::OVERWRITE;
+      return MigrationAction::OverWrite;
     } else if (input == "a" || input == "A") {
-      return MigrationAction::APPEND;
+      return MigrationAction::Append;
     } else if (input == "c" || input == "C") {
-      return MigrationAction::CANCEL;
+      return MigrationAction::Cancel;
     } else {
       std::cout << "Invalid input. Please enter 'o', 'a', or 'c'.\n";
     }

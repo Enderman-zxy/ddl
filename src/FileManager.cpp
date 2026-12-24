@@ -285,7 +285,7 @@ bool FileManager::saveAllToJSON(const std::vector<DDL>& DDLs) {
           << std::setw(2) << ddl.deadline_.month_ << "-" << std::setw(2)
           << ddl.deadline_.mday_;
       item["deadline"] = oss.str();
-      item["tagTitle"] = ddl.tagTitle_;
+      item["tagTitle"] = ddl.tag_;
       item["done"] = ddl.done_;
       data.push_back(item);
     }

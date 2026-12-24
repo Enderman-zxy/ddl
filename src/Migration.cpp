@@ -1,8 +1,8 @@
 #include "../include/Migration.h"
 
 #include <string>
-#include <vector>
 #include <system_error>
+#include <vector>
 
 #include "../include/FileManager.h"
 #include "../include/InteractionManager.h"
@@ -29,9 +29,9 @@ bool handleTsvToJsonMigration(InteractionManager& interaction_manager,
   }
   if (file_manager.checkJsonFilePath()) {
     MigrationAction action = interaction_manager.askUserMigrationAction();
-    if (action == MigrationAction::CANCEL) {
+    if (action == MigrationAction::Cancel) {
       return true;
-    } else if (action == MigrationAction::APPEND) {
+    } else if (action == MigrationAction::Append) {
       std::vector<DDL> existing;
       FileLoadResult load_result = file_manager.loadFromFileJSON(existing);
       if (!load_result.success) {
