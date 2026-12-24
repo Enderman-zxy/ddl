@@ -1,5 +1,9 @@
 #include "../include/WebServer.h"
 
+#include <cstdlib>
+#include <iostream>
+#include <string>
+
 #include "../include/Types.h"
 #include "../include/util.h"
 #include "../third_party/httplib/httplib.h"

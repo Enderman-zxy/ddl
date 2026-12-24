@@ -1,8 +1,5 @@
-#include <stddef.h>
-
 #include <exception>
-#include <filesystem>
-#include <iostream>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -14,7 +11,6 @@
 #include "../include/WebServer.h"
 #include "../include/ddlManager.h"
 #include "../third_party/CLI11/CLI11.hpp"
-#include "../third_party/nlohmann/json.hpp"
 
 int main(int argc, char** argv) {
   bool silent = false;
