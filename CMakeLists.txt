@@ -21,7 +21,12 @@ if(MSVC)
 else()
   target_compile_options(ddl PRIVATE -Wall -Wextra)
   if(MINGW)
+    target_compile_definitions(ddl PRIVATE
+      _WIN32_WINNT=0x0A00
+      WINVER=0x0A00
+    )
     # 把 libstdc++ / libgcc / winpthread 静态链进去，exe 拷到别的机器上直接能跑
     target_link_options(ddl PRIVATE -static -static-libgcc -static-libstdc++)
+    target_link_libraries(ddl PRIVATE ws2_32)
   endif()
 endif()
