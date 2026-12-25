@@ -138,6 +138,65 @@ bool WebServer::run(int requested_port, bool open_browser) {
       res.set_content(payload.dump(), "application/json; charset=UTF-8");
     }
   });
+  svr.Post("/api/ddls", [](const httplib::Request& req,
+                           httplib::Response& res) {
+    try {
+      std::lock_guard<std::mutex> lock(
+          data_mutex);  // Ensure thread safety when accessing shared data
+      nlohmann::json request_json = nlohmann::json::parse(req.body);
+      AddOptions options;
+      options.title = request_json.value("title", "");
+      options.due_date = request_json.value("due", "");
+      options.tag_title = request_json.value("tag", "Undetermined");
+      ddlManager manager;
+      std::vector<std::string> runtime_warnings;
+      CommandResult command_result = manager.addDDL(
+          options,
+          [&](const std::string& warning) {
+            runtime_warnings.push_back(warning);
+          },
+          [&](const std::string& feedback) {
+            // in the web, feedback is not needed, so we can ignore it
+          });
+      CommandResult list_command_result;
+      auto result = manager.listDDL(ListOptions{}, list_command_result,
+                                    [&](const std::string& warning) {
+                                      // Since reuse is checked during addDDL,
+                                      // we can ignore warnings here
+                                    });
+
+      nlohmann::json payload = nlohmann::json::object();
+      payload["status"] = statusToString(command_result);
+      payload["message"] = command_result.error_message;
+      nlohmann::json warnings = nlohmann::json::array();
+      for (const auto& warning : runtime_warnings) {
+        warnings.push_back(warning);
+      }
+      for (const auto& warning : command_result.warnings) {
+        warnings.push_back(warning);
+      }
+      for (const auto& warning : list_command_result.warnings) {
+        warnings.push_back(warning);
+      }
+      payload["warnings"] = std::move(warnings);
+      payload["data"] = nlohmann::json::array();
+      if (result.has_value()) {
+        for (const auto& ddl : result.value()) {
+          payload["data"].push_back(ddlToJson(ddl));
+        }
+      }
+      res.set_header("Cache-Control", "no-store");
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    } catch (const std::exception& e) {
+      nlohmann::json payload = {
+          {"status", "FAIL"},
+          {"message", std::string("ERROR: Exception occurred: ") + e.what()},
+          {"warnings", nlohmann::json::array()},
+          {"data", nlohmann::json::array()}};
+      res.status = 500;
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    }
+  });
 
   int actual_port = -1;
   if (requested_port == 0) {
