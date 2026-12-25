@@ -90,6 +90,17 @@ build\ddl.exe done --id id [--silent]/[-q]
 ```
 - `id` is the id of the DDL you want to mark as done.
 
+### undo command
+In Linux or MacOS:
+``` bash
+./build/ddl undo --id id [--silent]/[-q]
+```
+In Windows:
+```powershell
+build\ddl.exe undo --id id [--silent]/[-q]
+```
+- `id` is the id of the DDL you want to mark as not done.
+
 ### remove command
 In Linux or MacOS:
 ``` bash

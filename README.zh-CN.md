@@ -88,6 +88,17 @@ build\ddl.exe done --id id [--silent]/[-q]
 ```
 - `id` 是你想要标记为已完成的 DDL 的 id。
 
+### undo 命令
+在 Linux 或 MacOS 中：
+``` bash
+./build/ddl undo --id id [--silent]/[-q]
+```
+在 Windows 中：
+```powershell
+build\ddl.exe undo --id id [--silent]/[-q]
+```
+- `id` 是你想要撤销已完成状态的 DDL 的 id。
+
 ### remove 命令
 在 Linux 或 MacOS 中：
 ``` bash
