@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>DDL Manager</title>
+  <style>
+    button {
+      display: inline-block;
+      padding: 8px 16px;
+      border: 1px solid #555;
+      border-radius: 6px;
+      background: #2d2d2d;
+      color: #fff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>DDL Manager</h1>
+  <button id="hello-btn" type="button">点击我</button>
+  <p id="status">还未点击</p>
+
+  <script>
+    const btn = document.getElementById('hello-btn');
+    const statusEl = document.getElementById('status');
+
+    btn.addEventListener('click', async () => {
+      statusEl.textContent = '请求中...';
+      try {
+        const res = await fetch('/api/hello', { method: 'POST' });
+        const data = await res.json();
+        statusEl.textContent = '后端响应: ' + data.message;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = '请求失败: ' + err;
+      }
+    });
+  </script>
+</body>
+</html>

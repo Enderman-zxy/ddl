@@ -74,13 +74,22 @@ nlohmann::json ddlToJson(const DDL& ddl) {
 bool WebServer::run(int requested_port, bool open_browser) {
   httplib::Server svr;
   svr.Get("/", [](const httplib::Request&, httplib::Response& res) {
-    res.set_content(
-        "<!doctyoe html>"
-        "<html><head><meta charset=\"utf-8\">"
-        "<title>DDL Manager</title></head>"
-        "<body><h1>DDL Manager</h1>"
-        "<p>Welcome to DDL Manager!</p></body></html>",
-        "text/html; charset=utf-8");
+    std::ifstream file("web/index.html");
+    if (!file) {
+      res.status = 404;
+      res.set_content("404 Not Found", "text/plain");
+      return;
+    }
+    std::string html((std::istreambuf_iterator<char>(file)),
+                     std::istreambuf_iterator<char>());
+    res.set_content(html, "text/html; charset=UTF-8");
+  });
+  svr.Post("/api/hello", [](const httplib::Request& req, httplib::Response& res) {
+    std::cout << "hello world" << std::endl;
+    nlohmann::json response_json;
+    response_json["message"] = "Hello, World!";
+    response_json["status"] = "success";
+    res.set_content(response_json.dump(), "application/json; charset=UTF-8");
   });
 
   int actual_port = -1;
