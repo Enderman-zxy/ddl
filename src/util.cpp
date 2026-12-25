@@ -265,14 +265,14 @@ DDLState getDDLState(const DDL& ddl) {
 std::string ddlStateToString(DDLState state) {
   switch (state) {
     case DDLState::Overdue:
-      return "Overdue";
+      return "overdue";
     case DDLState::Today:
-      return "Today";
+      return "today";
     case DDLState::Upcoming:
-      return "Upcoming";
+      return "upcoming";
     case DDLState::Done:
-      return "Done";
+      return "done";
     default:
-      return "Unknown";
+      return "unknown";
   }
 }
