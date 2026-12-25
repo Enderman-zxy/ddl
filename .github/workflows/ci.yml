@@ -27,6 +27,7 @@ jobs:
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-cmake
             mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-vim
       - name: Configure (Windows / MinGW-w64)
         if: runner.os == 'Windows'
         shell: msys2 {0}

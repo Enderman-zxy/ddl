@@ -17,6 +17,11 @@
 #include "../third_party/httplib/httplib.h"
 #include "../third_party/nlohmann/json.hpp"
 
+extern "C" {
+#include <html_res.h>
+}
+
+
 namespace {
 std::mutex data_mutex;
 
@@ -84,16 +89,11 @@ nlohmann::json ddlToJson(const DDL& ddl) {
 
 bool WebServer::run(int requested_port, bool open_browser) {
   httplib::Server svr;
-  svr.Get("/", [](const httplib::Request&, httplib::Response& res) {
-    std::ifstream file("web/index.html");
-    if (!file) {
-      res.status = 404;
-      res.set_content("404 Not Found", "text/plain");
-      return;
-    }
-    std::string html((std::istreambuf_iterator<char>(file)),
-                     std::istreambuf_iterator<char>());
-    res.set_content(html, "text/html; charset=UTF-8");
+
+  std::string html_content(reinterpret_cast<const char*>(index_html),
+                           index_html_len);
+  svr.Get("/", [html_content](const httplib::Request&, httplib::Response& res) {
+    res.set_content(html_content, "text/html; charset=UTF-8");
   });
   svr.Get("/api/ddls", [](const httplib::Request&, httplib::Response& res) {
     try {
@@ -376,16 +376,14 @@ bool WebServer::run(int requested_port, bool open_browser) {
       options.id = id;
       CommandResult command_result;
       if (confirmed) {
-        command_result =
-            manager.removeDDL(options, [](const std::string&) {
-              return true;  // Confirmed, so we can ignore the confirmation here
-            });
+        command_result = manager.removeDDL(options, [](const std::string&) {
+          return true;  // Confirmed, so we can ignore the confirmation here
+        });
       } else {
-        command_result =
-            manager.removeDDL(options, [](const std::string&) {
-              return false;  // Not confirmed, so we can ignore the confirmation
-                             // here
-            });
+        command_result = manager.removeDDL(options, [](const std::string&) {
+          return false;  // Not confirmed, so we can ignore the confirmation
+                         // here
+        });
       }
       CommandResult list_command_result;
       auto result = manager.listDDL(ListOptions{}, list_command_result,
