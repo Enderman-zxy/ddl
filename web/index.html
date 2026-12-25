@@ -195,22 +195,26 @@
     }
 
     .ddl-card.overdue .ddl-state,
-    .ddl-card.overdue .ddl-date {
+    .ddl-card.overdue .ddl-date,
+    .ddl-card.overdue .ddl-tag {
       color: var(--overdue);
     }
 
     .ddl-card.today .ddl-state,
-    .ddl-card.today .ddl-date {
+    .ddl-card.today .ddl-date,
+    .ddl-card.today .ddl-tag {
       color: var(--today);
     }
 
     .ddl-card.upcoming .ddl-state,
-    .ddl-card.upcoming .ddl-date {
+    .ddl-card.upcoming .ddl-date,
+    .ddl-card.upcoming .ddl-tag {
       color: var(--upcoming);
     }
 
     .ddl-card.done .ddl-state,
-    .ddl-card.done .ddl-date {
+    .ddl-card.done .ddl-date,
+    .ddl-card.done .ddl-tag {
       color: var(--done);
     }
 
@@ -562,7 +566,7 @@
           <div class="ddl-title">${escapeHtml(ddl.title)}</div>
           <div class="ddl-meta">
             <span class="ddl-date">截止 ${escapeHtml(formatDeadline(ddl.deadline))}</span>
-            <span>标签：${escapeHtml(tag)}</span>
+            <span class="ddl-tag">标签：${escapeHtml(tag)}</span>
             <span class="ddl-state">${escapeHtml(stateLabel(state, done))}</span>
           </div>
         `;
