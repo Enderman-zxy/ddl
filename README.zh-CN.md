@@ -15,7 +15,8 @@
 | Linux | ddl-Linux-X64 |
 | Windows | ddl-Windows-X64.exe |
 | MacOS | ddl-macOS-ARM64 |
-**注意**: 不要双击可执行文件来运行它，请在终端或命令提示符中运行它，尤其是在 Windows 中，否则程序将无法正常工作。
+
+⚠️**注意**: 不要双击可执行文件来运行它，请在终端或命令提示符中运行它，尤其是在 Windows 中，否则程序将无法正常工作。
 
 ## 支持的操作系统（已编译，但未在 MacOS 上测试）
 - Linux
