@@ -1,7 +1,7 @@
 #include "../include/util.h"
 
-#include <ctime>
 #include <cctype>
+#include <ctime>
 #include <stdexcept>
 
 #include "../include/Types.h"
@@ -247,4 +247,32 @@ bool checkRemoveCommandValidity(const std::vector<std::string>& strs) {
     return true;
   }
   return false;
+}
+
+DDLState getDDLState(const DDL& ddl) {
+  Date now = fetchCurrentDate();
+  if (ddl.done_) {
+    return DDLState::Done;
+  } else if (ddl.deadline_ < now) {
+    return DDLState::Overdue;
+  } else if (ddl.deadline_ == now) {
+    return DDLState::Today;
+  } else {
+    return DDLState::Upcoming;
+  }
+}
+
+std::string ddlStateToString(DDLState state) {
+  switch (state) {
+    case DDLState::Overdue:
+      return "Overdue";
+    case DDLState::Today:
+      return "Today";
+    case DDLState::Upcoming:
+      return "Upcoming";
+    case DDLState::Done:
+      return "Done";
+    default:
+      return "Unknown";
+  }
 }

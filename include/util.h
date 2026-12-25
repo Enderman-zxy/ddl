@@ -69,3 +69,5 @@ bool checkListCommandValidity(const std::vector<std::string>& strs);
 bool checkDoneCommandValidity(const std::vector<std::string>& strs);
 bool checkRemoveCommandValidity(const std::vector<std::string>& strs);
 bool checkNumber(const std::string& str);
+DDLState getDDLState(const DDL& ddl);
+std::string ddlStateToString(DDLState state);

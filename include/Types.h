@@ -19,6 +19,7 @@ enum class Os { Windows, Linux };
 enum class FileStatus { Empty, No, LF, CRLF };
 enum class MigrationAction { OverWrite, Append, Cancel };
 enum class SortBy { ID, Deadline, Status };
+enum class DDLState { Overdue, Today, Upcoming, Done };
 
 struct Date {
   Date() : year_(0), month_(0), mday_(0) {};

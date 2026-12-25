@@ -1,40 +1,774 @@
 <!doctype html>
 <html lang="zh-CN">
+
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DDL Manager</title>
   <style>
-    button {
-      display: inline-block;
-      padding: 8px 16px;
-      border: 1px solid #555;
-      border-radius: 6px;
-      background: #2d2d2d;
-      color: #fff;
+    :root {
+      --bg-1: #14243a;
+      --bg-2: #1d3b5c;
+      --panel: rgba(255, 255, 255, 0.10);
+      --panel-hover: rgba(255, 255, 255, 0.15);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f2f5f8;
+      --muted: rgba(242, 245, 248, 0.68);
+      --overdue: #e83e8c;
+      --today: #ff9800;
+      --upcoming: #4caf50;
+      --done: #9aa4b2;
+      --danger: #ff5c5c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 70% 20%, rgba(72, 140, 200, 0.35), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(35, 75, 120, 0.55), transparent 50%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      background-attachment: fixed;
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    .app {
+      width: min(560px, 100%);
+      margin: 0 auto;
+      padding: 18px 14px 24px;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .add-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 16px;
       cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .add-bar:hover {
+      background: var(--panel-hover);
+    }
+
+    .add-bar:active {
+      transform: scale(0.995);
+    }
+
+    .add-icon {
+      font-size: 20px;
+      line-height: 1;
+      font-weight: 300;
+    }
+
+    .warnings {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 193, 7, 0.45);
+      background: rgba(255, 193, 7, 0.12);
+      color: #ffd36b;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+
+    .warnings.show {
+      display: block;
+    }
+
+    .ddl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ddl-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .ddl-card:hover {
+      background: var(--panel-hover);
+    }
+
+    .ddl-card.done {
+      opacity: 0.58;
+    }
+
+    .ddl-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      margin: 3px 0 0;
+      flex: 0 0 auto;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .ddl-check:hover {
+      border-color: #fff;
+    }
+
+    .ddl-check:checked {
+      background: var(--upcoming);
+      border-color: var(--upcoming);
+    }
+
+    .ddl-check:checked::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 1px;
+      width: 4px;
+      height: 9px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .ddl-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ddl-title {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .ddl-card.done .ddl-title {
+      text-decoration: line-through;
+    }
+
+    .ddl-meta {
+      margin-top: 5px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ddl-state {
+      font-weight: 600;
+    }
+
+    .ddl-card.overdue .ddl-state,
+    .ddl-card.overdue .ddl-date {
+      color: var(--overdue);
+    }
+
+    .ddl-card.today .ddl-state,
+    .ddl-card.today .ddl-date {
+      color: var(--today);
+    }
+
+    .ddl-card.upcoming .ddl-state,
+    .ddl-card.upcoming .ddl-date {
+      color: var(--upcoming);
+    }
+
+    .ddl-card.done .ddl-state,
+    .ddl-card.done .ddl-date {
+      color: var(--done);
+    }
+
+    .empty {
+      padding: 28px 12px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .clear-done {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .clear-done:hover {
+      background: var(--panel-hover);
+    }
+
+    .clear-done:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    dialog {
+      width: min(420px, calc(100vw - 32px));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0;
+      color: var(--text);
+      background: #1a2a40;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+    }
+
+    .dialog-content {
+      padding: 18px;
+    }
+
+    .dialog-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: rgba(120, 180, 255, 0.75);
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-primary {
+      background: #2f7de1;
+      border-color: #2f7de1;
+    }
+
+    .btn-primary:hover {
+      background: #3b8af0;
+    }
+
+    .btn-danger {
+      background: rgba(255, 92, 92, 0.16);
+      border-color: rgba(255, 92, 92, 0.45);
+      color: #ff9d9d;
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 92, 92, 0.26);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 74px;
+      transform: translateX(-50%) translateY(10px);
+      max-width: calc(100vw - 32px);
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(20, 30, 45, 0.95);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      border-color: rgba(255, 92, 92, 0.55);
+      color: #ffb0b0;
     }
   </style>
 </head>
+
 <body>
-  <h1>DDL Manager</h1>
-  <button id="hello-btn" type="button">点击我</button>
-  <p id="status">还未点击</p>
+  <div class="app">
+    <div class="top-actions">
+      <button class="add-bar" id="open-add-btn" type="button">
+        <span class="add-icon">＋</span>
+        <span>添加待办</span>
+      </button>
+    </div>
+
+    <div class="warnings" id="warnings"></div>
+    <div class="ddl-list" id="ddl-list"></div>
+  </div>
+
+  <button class="clear-done" id="clear-done-btn" type="button">清除已完成</button>
+
+  <!-- 添加弹窗 -->
+  <dialog id="add-dialog">
+    <form class="dialog-content" id="add-form" method="dialog">
+      <h2 class="dialog-title">添加待办</h2>
+
+      <div class="field">
+        <label for="add-title">标题 *</label>
+        <input id="add-title" name="title" required autocomplete="off" placeholder="例如：写实验报告">
+      </div>
+
+      <div class="field">
+        <label for="add-due">截止日期 *</label>
+        <input id="add-due" name="due" type="date" required>
+      </div>
+
+      <div class="field">
+        <label for="add-tag">标签</label>
+        <input id="add-tag" name="tag" autocomplete="off" placeholder="留空则 Undetermined">
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn" type="button" id="add-cancel-btn">取消</button>
+        <button class="btn btn-primary" type="submit">添加</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 编辑弹窗 -->
+  <dialog id="edit-dialog">
+    <form class="dialog-content" id="edit-form" method="dialog">
+      <h2 class="dialog-title">编辑待办</h2>
+
+      <div class="field">
+        <label for="edit-title">标题 *</label>
+        <input id="edit-title" name="title" required autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="edit-due">截止日期 *</label>
+        <input id="edit-due" name="due" type="date" required>
+      </div>
+
+      <div class="field">
+        <label for="edit-tag">标签</label>
+        <input id="edit-tag" name="tag" autocomplete="off">
+      </div>
+
+      <div class="dialog-actions" style="justify-content: space-between;">
+        <button class="btn btn-danger" type="button" id="edit-remove-btn">删除</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" type="button" id="edit-cancel-btn">取消</button>
+          <button class="btn btn-primary" type="submit">保存</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    const btn = document.getElementById('hello-btn');
-    const statusEl = document.getElementById('status');
+    const listEl = document.getElementById('ddl-list');
+    const warningsEl = document.getElementById('warnings');
+    const toastEl = document.getElementById('toast');
 
-    btn.addEventListener('click', async () => {
-      statusEl.textContent = '请求中...';
+    const addDialog = document.getElementById('add-dialog');
+    const editDialog = document.getElementById('edit-dialog');
+    const addForm = document.getElementById('add-form');
+    const editForm = document.getElementById('edit-form');
+
+    const addTitle = document.getElementById('add-title');
+    const addDue = document.getElementById('add-due');
+    const addTag = document.getElementById('add-tag');
+
+    const editTitle = document.getElementById('edit-title');
+    const editDue = document.getElementById('edit-due');
+    const editTag = document.getElementById('edit-tag');
+
+    let editingId = null;
+    let toastTimer = null;
+
+    function showToast(msg, isError = false) {
+      if (!msg) return;
+      toastEl.textContent = msg;
+      toastEl.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2600);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c]));
+    }
+
+    function formatDeadline(deadline) {
+      if (!deadline) return '未设置截止日期';
+      return String(deadline).replaceAll('-', '/');
+    }
+
+    function stateLabel(state, done) {
+      if (done || state === 'done') return '已完成';
+      switch (state) {
+        case 'overdue': return '已逾期';
+        case 'today': return '今天到期';
+        case 'upcoming': return '未来';
+        default: return '';
+      }
+    }
+
+    function renderWarnings(warnings, message) {
+      const arr = [];
+
+      if (Array.isArray(warnings)) {
+        for (const w of warnings) {
+          if (w != null && String(w).trim() !== '') {
+            arr.push(String(w));
+          }
+        }
+      } else if (warnings != null && String(warnings).trim() !== '') {
+        arr.push(String(warnings));
+      }
+
+      if (message != null && String(message).trim() !== '') {
+        arr.push(String(message));
+      }
+
+      if (arr.length === 0) {
+        warningsEl.classList.remove('show');
+        warningsEl.textContent = '';
+        warningsEl.style.display = 'none';
+      } else {
+        warningsEl.textContent = arr.join('\n');
+        warningsEl.style.display = 'block';
+        warningsEl.classList.add('show');
+      }
+    }
+
+    function renderList(ddls) {
+      listEl.innerHTML = '';
+
+      if (!ddls || ddls.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = '还没有待办，点上面的「添加待办」开始吧';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      for (const ddl of ddls) {
+        const done = Boolean(ddl.done);
+        const state = done ? 'done' : (ddl.state || 'upcoming');
+        const tag = ddl.tag ?? ddl.tagTitle ?? ddl.tag_title ?? 'Undetermined';
+
+        const card = document.createElement('div');
+        card.className = `ddl-card ${state}` + (done ? ' done' : '');
+        card.dataset.id = ddl.id;
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'ddl-check';
+        checkbox.checked = done;
+        checkbox.title = done ? '标记为未完成' : '标记为已完成';
+        checkbox.addEventListener('click', e => e.stopPropagation());
+        checkbox.addEventListener('change', async () => {
+          await toggleDone(ddl.id, checkbox.checked);
+        });
+
+        const body = document.createElement('div');
+        body.className = 'ddl-body';
+        body.innerHTML = `
+          <div class="ddl-title">${escapeHtml(ddl.title)}</div>
+          <div class="ddl-meta">
+            <span class="ddl-date">截止 ${escapeHtml(formatDeadline(ddl.deadline))}</span>
+            <span>标签：${escapeHtml(tag)}</span>
+            <span class="ddl-state">${escapeHtml(stateLabel(state, done))}</span>
+          </div>
+        `;
+
+        card.appendChild(checkbox);
+        card.appendChild(body);
+
+        card.addEventListener('click', () => openEditDialog(ddl));
+
+        listEl.appendChild(card);
+      }
+    }
+
+    async function requestJson(url, options) {
+      const res = await fetch(url, options);
+      let payload = null;
       try {
-        const res = await fetch('/api/hello', { method: 'POST' });
-        const data = await res.json();
-        statusEl.textContent = '后端响应: ' + data.message;
+        payload = await res.json();
+      } catch {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return { res, payload };
+    }
+
+    async function loadDDLs() {
+      try {
+        const { res, payload } = await requestJson('/api/ddls');
+        if (!res.ok || payload.status !== 'SUCCEED') {
+          renderWarnings(payload?.warnings, payload?.message || '加载失败');
+          renderList([]);
+          return;
+        }
+
+        renderWarnings(payload.warnings, '');
+        renderList(payload.data || []);
       } catch (err) {
         console.error(err);
-        statusEl.textContent = '请求失败: ' + err;
+        renderWarnings([], '无法连接到本地服务：' + err.message);
+      }
+    }
+
+    async function toggleDone(id, done) {
+      try {
+        const { res, payload } = await requestJson(`/api/ddls/${id}/done`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ done })
+        });
+
+        if (!res.ok || payload.status !== 'SUCCEED') {
+          showToast(payload?.message || '更新状态失败', true);
+        }
+      } catch (err) {
+        showToast('请求失败：' + err.message, true);
+      } finally {
+        await loadDDLs();
+      }
+    }
+
+    async function removeDDL(id) {
+      try {
+        let { res, payload } = await requestJson(`/api/ddls/${id}`, {
+          method: 'DELETE'
+        });
+
+        if (payload.status === 'NEED_CONFIRM') {
+          const ok = window.confirm(payload.message || '该任务尚未完成，确定删除吗？');
+          if (!ok) return false;
+
+          ({ res, payload } = await requestJson(`/api/ddls/${id}?confirmed=true`, {
+            method: 'DELETE'
+          }));
+        }
+
+        if (!res.ok || payload.status !== 'SUCCEED') {
+          showToast(payload?.message || '删除失败', true);
+          return false;
+        }
+
+        showToast('已删除');
+        return true;
+      } catch (err) {
+        showToast('删除失败：' + err.message, true);
+        return false;
+      } finally {
+        await loadDDLs();
+      }
+    }
+
+    function openAddDialog() {
+      addForm.reset();
+      addDialog.showModal();
+      setTimeout(() => addTitle.focus(), 0);
+    }
+
+    function openEditDialog(ddl) {
+      editingId = ddl.id;
+      editTitle.value = ddl.title || '';
+      editDue.value = ddl.deadline || '';
+      editTag.value = ddl.tag ?? ddl.tagTitle ?? ddl.tag_title ?? '';
+      editDialog.showModal();
+    }
+
+    document.getElementById('open-add-btn').addEventListener('click', openAddDialog);
+
+    document.getElementById('add-cancel-btn').addEventListener('click', () => {
+      addDialog.close();
+    });
+
+    addForm.addEventListener('submit', async e => {
+      e.preventDefault();
+
+      const title = addTitle.value.trim();
+      const due = addDue.value;
+      const tag = addTag.value.trim();
+
+      if (!title || !due) {
+        showToast('标题和截止日期必填', true);
+        return;
+      }
+
+      try {
+        const { res, payload } = await requestJson('/api/ddls', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, due, tag })
+        });
+
+        if (!res.ok || payload.status !== 'SUCCEED') {
+          showToast(payload?.message || '添加失败', true);
+          return;
+        }
+
+        addDialog.close();
+        showToast('添加成功');
+        await loadDDLs();
+      } catch (err) {
+        showToast('添加失败：' + err.message, true);
       }
     });
+
+    document.getElementById('edit-cancel-btn').addEventListener('click', () => {
+      editDialog.close();
+    });
+
+    document.getElementById('edit-remove-btn').addEventListener('click', async () => {
+      if (editingId == null) return;
+      const ok = await removeDDL(editingId);
+      if (ok) editDialog.close();
+    });
+
+    editForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (editingId == null) return;
+
+      const title = editTitle.value.trim();
+      const due = editDue.value;
+      const tag = editTag.value.trim();
+
+      if (!title || !due) {
+        showToast('标题和截止日期必填', true);
+        return;
+      }
+
+      try {
+        const { res, payload } = await requestJson(`/api/ddls/${editingId}/change`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, due, tag })
+        });
+
+        if (!res.ok || payload.status !== 'SUCCEED') {
+          showToast(payload?.message || '修改失败', true);
+          return;
+        }
+
+        editDialog.close();
+        showToast('已保存');
+        await loadDDLs();
+      } catch (err) {
+        showToast('修改失败：' + err.message, true);
+      }
+    });
+
+    document.getElementById('clear-done-btn').addEventListener('click', async () => {
+      if (!window.confirm('确定清除所有已完成的待办吗？')) return;
+
+      try {
+        const { res, payload } = await requestJson('/api/ddls/clear-done', {
+          method: 'POST'
+        });
+
+        if (!res.ok || payload.status !== 'SUCCEED') {
+          showToast(payload?.message || '清除失败', true);
+        } else {
+          showToast('已清除');
+        }
+      } catch (err) {
+        showToast('清除失败：' + err.message, true);
+      } finally {
+        await loadDDLs();
+      }
+    });
+
+    loadDDLs();
   </script>
 </body>
+
 </html>

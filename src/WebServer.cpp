@@ -2,14 +2,18 @@
 
 #include <cstdlib>
 #include <iostream>
+#include <mutex>
 #include <string>
 
 #include "../include/Types.h"
+#include "../include/ddlManager.h"
 #include "../include/util.h"
 #include "../third_party/httplib/httplib.h"
 #include "../third_party/nlohmann/json.hpp"
 
 namespace {
+std::mutex data_mutex;
+
 bool isWSL() {
   static bool result = std::getenv("WSL_DISTRO_NAME") != nullptr ||
                        std::getenv("WSL_INTEROP") != nullptr;
@@ -67,6 +71,7 @@ nlohmann::json ddlToJson(const DDL& ddl) {
                      std::to_string(ddl.deadline_.mday_);
   json["tag"] = ddl.tag_;
   json["done"] = ddl.done_;
+  json["state"] = ddlStateToString(getDDLState(ddl));
   return json;
 }
 }  // namespace
@@ -84,12 +89,48 @@ bool WebServer::run(int requested_port, bool open_browser) {
                      std::istreambuf_iterator<char>());
     res.set_content(html, "text/html; charset=UTF-8");
   });
-  svr.Post("/api/hello", [](const httplib::Request& req, httplib::Response& res) {
-    std::cout << "hello world" << std::endl;
-    nlohmann::json response_json;
-    response_json["message"] = "Hello, World!";
-    response_json["status"] = "success";
-    res.set_content(response_json.dump(), "application/json; charset=UTF-8");
+  svr.Get("/api/ddls", [](const httplib::Request&, httplib::Response& res) {
+    try {
+      std::lock_guard<std::mutex> lock(
+          data_mutex);  // Ensure thread safety when accessing shared data
+
+      ddlManager manager;
+      CommandResult command_result{CommandStatus::FAIL, "", {}};
+      std::vector<std::string> runtime_warnings;
+      auto result = manager.listDDL(ListOptions{}, command_result,
+                                    [&](const std::string& warning) {
+                                      runtime_warnings.push_back(warning);
+                                    });
+      nlohmann::json payload = nlohmann::json::object();
+      payload["status"] = statusToString(command_result);
+      payload["message"] = command_result.error_message;
+
+      nlohmann::json warnings = nlohmann::json::array();
+      for (const auto& warning : runtime_warnings) {
+        warnings.push_back(warning);
+      }
+      for (const auto& warning : command_result.warnings) {
+        warnings.push_back(warning);
+      }
+
+      payload["warnings"] = std::move(warnings);
+      payload["data"] = nlohmann::json::array();
+      if (result.has_value()) {
+        for (const auto& ddl : result.value()) {
+          payload["data"].push_back(ddlToJson(ddl));
+        }
+      }
+      res.set_header("Cache-Control", "no-store");
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    } catch (const std::exception& e) {
+      nlohmann::json payload = {
+          {"status", "FAIL"},
+          {"message", std::string("ERROR: Exception occurred: ") + e.what()},
+          {"warnings", nlohmann::json::array()},
+          {"data", nlohmann::json::array()}};
+      res.status = 500;
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    }
   });
 
   int actual_port = -1;
