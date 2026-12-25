@@ -155,12 +155,12 @@ bool WebServer::run(int requested_port, bool open_browser) {
           [&](const std::string& warning) {
             runtime_warnings.push_back(warning);
           },
-          [&](const std::string& feedback) {
+          [&](const std::string&) {
             // in the web, feedback is not needed, so we can ignore it
           });
       CommandResult list_command_result;
       auto result = manager.listDDL(ListOptions{}, list_command_result,
-                                    [&](const std::string& warning) {
+                                    [&](const std::string&) {
                                       // Since reuse is checked during addDDL,
                                       // we can ignore warnings here
                                     });
@@ -222,7 +222,7 @@ bool WebServer::run(int requested_port, bool open_browser) {
       }
       CommandResult list_command_result;
       auto result = ddlManager().listDDL(ListOptions{}, list_command_result,
-                                         [&](const std::string& warning) {
+                                         [&](const std::string&) {
                                            // Since reuse is checked during
                                            // addDDL, we can ignore warnings
                                            // here
@@ -273,12 +273,12 @@ bool WebServer::run(int requested_port, bool open_browser) {
       options.new_tag_title = request_json.value("tag", "");
       ddlManager manager;
       CommandResult command_result =
-          manager.changeDDL(options, [&](const std::string& feedback) {
+          manager.changeDDL(options, [&](const std::string&) {
             // in the web, feedback is not needed, so we can ignore it
           });
       CommandResult list_command_result;
       auto result = manager.listDDL(ListOptions{}, list_command_result,
-                                    [&](const std::string& warning) {
+                                    [&](const std::string&) {
                                       // Since reuse is checked during addDDL,
                                       // we can ignore warnings here
                                     });
@@ -312,7 +312,7 @@ bool WebServer::run(int requested_port, bool open_browser) {
     }
   });
 
-  svr.Post("/api/ddls/clear-done", [](const httplib::Request& req,
+  svr.Post("/api/ddls/clear-done", [](const httplib::Request&,
                                       httplib::Response& res) {
     try {
       std::lock_guard<std::mutex> lock(
@@ -321,13 +321,13 @@ bool WebServer::run(int requested_port, bool open_browser) {
       RemoveOptions options;
       options.remove_done = true;
       CommandResult command_result =
-          manager.removeDDL(options, [](const std::string& message) {
+          manager.removeDDL(options, [](const std::string&) {
             return true;
             // the confirm is done by front-end, so we can ignore it here
           });
       CommandResult list_command_result;
       auto result = manager.listDDL(ListOptions{}, list_command_result,
-                                    [&](const std::string& warning) {
+                                    [&](const std::string&) {
                                       // Since reuse is checked during addDDL,
                                       // we can ignore warnings here
                                     });
@@ -377,19 +377,19 @@ bool WebServer::run(int requested_port, bool open_browser) {
       CommandResult command_result;
       if (confirmed) {
         command_result =
-            manager.removeDDL(options, [](const std::string& message) {
+            manager.removeDDL(options, [](const std::string&) {
               return true;  // Confirmed, so we can ignore the confirmation here
             });
       } else {
         command_result =
-            manager.removeDDL(options, [](const std::string& message) {
+            manager.removeDDL(options, [](const std::string&) {
               return false;  // Not confirmed, so we can ignore the confirmation
                              // here
             });
       }
       CommandResult list_command_result;
       auto result = manager.listDDL(ListOptions{}, list_command_result,
-                                    [&](const std::string& warning) {
+                                    [&](const std::string&) {
                                       // Since reuse is checked during addDDL,
                                       // we can ignore warnings here
                                     });
