@@ -31,6 +31,19 @@
 - `--silent` 或 `-q` 是一个可选参数，可用于 `add`、`done` 和 `remove` 命令。如果使用，程序在命令成功执行时将不会打印 "Succeed"。在 `add` 命令中，你添加的 ddl 的信息仍然会被打印出来。但是，这个选项在 `list` 命令中不支持。
 - 以下命令中的中文如“标题”“标签”仅用于说明，实际使用时请使用英文。
 
+### web 命令
+在 Linux 或 MacOS 中：
+```bash
+./build/ddl web [--port port] [--no-open]
+```
+在 Windows 中：
+```powershell
+build\ddl.exe web [--port port] [--no-open]
+```
+这个命令将启动一个 web 服务器，并打开默认浏览器，在网页中显示 DDL。 如果未指定端口，将自动选择端口。如果你想指定端口，请使用 `--port` 后跟端口号。如果你不想自动打开浏览器，请使用 `--no-open`。
+
+**注意**： 这个命令不会连接到互联网（url 是 https://127.0.0.1:port，这是本机回环地址）。
+
 ### add 命令
 在 Linux 或 MacOS 中：
 ```bash
@@ -137,7 +150,9 @@ build\ddl.exe change --id id [--title "新标题"] [--due "新截止日期"] [--
 
 ⚠️**注意**: 如果在 Windows 中使用 MSVC 编译器进行编译，虽然可以成功，但程序中会出现一些问题，退出码为 0xC0000005。因此建议在 Windows 中使用 MinGW 编译器进行编译。同时也欢迎提交 pull request 来修复 MSVC 编译器导致的问题。感谢你的贡献。
 
-1. 如果你已经安装了 cmake，你可以使用以下命令来构建项目：
+⚠️**注意**: 由于代码中默认把 index.html 文件嵌入到了可执行文件中，导致不使用 CMake 构建的话编译命令极其繁琐，因此 README 不提供使用 g++/MSVC 编译器直接编译的命令。建议使用 CMake 构建项目。
+
+你可以使用以下命令来构建项目：
 在 Linux 或 MacOS 中：
 ``` bash
 cmake -B build && cmake --build build
@@ -151,23 +166,4 @@ cmake --build build
 ```powershell
 cmake -B build -G "MinGW Makefiles"
 cmake --build build
-```
-
-2. 如果你没有安装 cmake，你可以使用以下命令来构建项目 （不推荐）：
-在 Linux 或 MacOS 中：
-``` bash
-mkdir -p build
-g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp src/InteractionManager.cpp src/Migration.cpp -o build/ddl
-```
-在 Windows 中，如果你安装了 Visual Studio，你可以在 PowerShell 中使用以下命令来构建项目：
-```powershell
-mkdir build
-cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp
-build\ddl.exe
-```
-如果你没有安装 Visual Studio，你可以在 PowerShell 中使用以下命令来构建项目（确保你已经安装了 MinGW 并将其添加到 PATH 中）：
-```powershell
-mkdir build
-g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp -o build\ddl.exe
-build\ddl.exe
 ```

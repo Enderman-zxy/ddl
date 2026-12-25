@@ -32,6 +32,21 @@ Common explanation of the commands:
 - `""` is required for ddl title and tag with spaces or `\`. For the titles without spaces or `\`, `""` is not required.
 - `--silent` or `-q` is an optional parameter that can be used in the `add`, `done`, and `remove` commands. If used, the program will not print "Succeed" when the command is executed successfully. The information of the ddl you added will still be printed in the `add` command. However, this option is not supported in the `list` command. 
 
+### web command
+In Linux or MacOS:
+```bash
+./build/ddl web [--port port] [--no-open]
+```
+In Windows:
+```powershell
+build\ddl.exe web [--port port] [--no-open]
+```
+
+This command will start a web server and open the default browser to show the DDLs in a web page. The port will be chosen automatically if not specified. If you want to specify the port, please use `--port` followed by the port number. If you do not want to open the browser automatically, please use `--no-open`.
+
+**Note**: this command will not connect to the internet (the url is https://127.0.0.1:port, which means the machine itself).
+
+
 ### add command
 In Linux or MacOS:
 ```bash
@@ -136,7 +151,10 @@ Your theme configuration will be saved in a file named `theme_config.json` in th
 - cmake >= 3.20
 
 ⚠️**Note**: If you use MSVC compiler to compile, although it can be compiled successfully, there are some problems in the program, with the exit code 0xC0000005. Therefore, it is recommended to use MinGW compiler in Windows. Also welcome to submit a pull request to fix the problems caused by MSVC compiler. Thank you for your contribution.
-1. If you have cmake installed, you can build the project with the following command:
+
+⚠️**Note**: Since the code embeds the index.html file into the executable file by default, the compilation command is extremely cumbersome if you do not use CMake to build it. Therefore, the README does not provide commands to compile directly using g++/MSVC compiler. It is recommended to use CMake to build the project.
+
+If you have cmake installed, you can build the project with the following command:
 In Linux or MacOS:
 ``` bash
 cmake -B build && cmake --build build
@@ -151,25 +169,6 @@ In Windows, if you do not have Visual Studio installed, you can build the projec
 cmake -B build -G "MinGW Makefiles"
 cmake --build build
 ```
-
-2. If you do not have cmake installed, you can build the project with the following command (not recommended):
-In Linux or MacOS:
-``` bash
-mkdir -p build
-g++ -std=c++17 src/main.cpp src/ddlManager.cpp src/FileManager.cpp src/util.cpp src/InteractionManager.cpp src/Migration.cpp -o build/ddl
-```
-In Windows, if your PC has Visual Studio installed, you can build the project with the following command in PowerShell:
-``` powershell
-mkdir build
-cl /nologo /std:c++17 /EHsc /Fe:build\ddl.exe /Fo:build\ src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp
-build\ddl.exe
-```
-In Windows, if you do not have Visual Studio installed, you can build the project with the following command in PowerShell (make sure you have installed MinGW and added it to the PATH):
-``` powershell
-mkdir build
-g++ -std=c++17 src\main.cpp src\ddlManager.cpp src\FileManager.cpp src\util.cpp src\InteractionManager.cpp src\Migration.cpp -o build\ddl.exe
-build\ddl.exe
-``` 
 
 
 
