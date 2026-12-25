@@ -1,9 +1,15 @@
 #include "../include/WebServer.h"
 
 #include <cstdlib>
+#include <exception>
+#include <fstream>
 #include <iostream>
+#include <iterator>
 #include <mutex>
+#include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "../include/Types.h"
 #include "../include/ddlManager.h"
