@@ -198,6 +198,236 @@ bool WebServer::run(int requested_port, bool open_browser) {
     }
   });
 
+  svr.Post("/api/ddls/:id/done", [](const httplib::Request& req,
+                                    httplib::Response& res) {
+    try {
+      std::lock_guard<std::mutex> lock(
+          data_mutex);  // Ensure thread safety when accessing shared data
+      std::string id_str = req.path.substr(std::string("/api/ddls/").size());
+      id_str = id_str.substr(0, id_str.find("/done"));
+      int id = std::stoi(id_str);
+      nlohmann::json request_json = nlohmann::json::parse(req.body);
+      bool done = request_json.value("done", false);
+      CommandResult command_result;
+      if (done) {
+        DoneOptions options;
+        options.id = id;
+        ddlManager manager;
+        command_result = manager.doneDDL(options);
+      } else {
+        UndoneOptions options;
+        options.id = id;
+        ddlManager manager;
+        command_result = manager.undoneDDL(options);
+      }
+      CommandResult list_command_result;
+      auto result = ddlManager().listDDL(ListOptions{}, list_command_result,
+                                         [&](const std::string& warning) {
+                                           // Since reuse is checked during
+                                           // addDDL, we can ignore warnings
+                                           // here
+                                         });
+      nlohmann::json payload = nlohmann::json::object();
+      payload["status"] = statusToString(command_result);
+      payload["message"] = command_result.error_message;
+      nlohmann::json warnings = nlohmann::json::array();
+      for (const auto& warning : command_result.warnings) {
+        warnings.push_back(warning);
+      }
+      for (const auto& warning : list_command_result.warnings) {
+        warnings.push_back(warning);
+      }
+      payload["warnings"] = std::move(warnings);
+      payload["data"] = nlohmann::json::array();
+      if (result.has_value()) {
+        for (const auto& ddl : result.value()) {
+          payload["data"].push_back(ddlToJson(ddl));
+        }
+      }
+      res.set_header("Cache-Control", "no-store");
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    } catch (const std::exception& e) {
+      nlohmann::json payload = {
+          {"status", "FAIL"},
+          {"message", std::string("ERROR: Exception occurred: ") + e.what()},
+          {"warnings", nlohmann::json::array()},
+          {"data", nlohmann::json::array()}};
+      res.status = 500;
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    }
+  });
+
+  svr.Post("/api/ddls/:id/change", [](const httplib::Request& req,
+                                      httplib::Response& res) {
+    try {
+      std::lock_guard<std::mutex> lock(
+          data_mutex);  // Ensure thread safety when accessing shared data
+      std::string id_str = req.path.substr(std::string("/api/ddls/").size());
+      id_str = id_str.substr(0, id_str.find("/change"));
+      int id = std::stoi(id_str);
+      nlohmann::json request_json = nlohmann::json::parse(req.body);
+      ChangeOptions options;
+      options.id = id;
+      options.new_title = request_json.value("title", "");
+      options.new_due_date = request_json.value("due", "");
+      options.new_tag_title = request_json.value("tag", "");
+      ddlManager manager;
+      CommandResult command_result =
+          manager.changeDDL(options, [&](const std::string& feedback) {
+            // in the web, feedback is not needed, so we can ignore it
+          });
+      CommandResult list_command_result;
+      auto result = manager.listDDL(ListOptions{}, list_command_result,
+                                    [&](const std::string& warning) {
+                                      // Since reuse is checked during addDDL,
+                                      // we can ignore warnings here
+                                    });
+      nlohmann::json payload = nlohmann::json::object();
+      payload["status"] = statusToString(command_result);
+      payload["message"] = command_result.error_message;
+      nlohmann::json warnings = nlohmann::json::array();
+      for (const auto& warning : command_result.warnings) {
+        warnings.push_back(warning);
+      }
+      for (const auto& warning : list_command_result.warnings) {
+        warnings.push_back(warning);
+      }
+      payload["warnings"] = std::move(warnings);
+      payload["data"] = nlohmann::json::array();
+      if (result.has_value()) {
+        for (const auto& ddl : result.value()) {
+          payload["data"].push_back(ddlToJson(ddl));
+        }
+      }
+      res.set_header("Cache-Control", "no-store");
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    } catch (const std::exception& e) {
+      nlohmann::json payload = {
+          {"status", "FAIL"},
+          {"message", std::string("ERROR: Exception occurred: ") + e.what()},
+          {"warnings", nlohmann::json::array()},
+          {"data", nlohmann::json::array()}};
+      res.status = 500;
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    }
+  });
+
+  svr.Post("/api/ddls/clear-done", [](const httplib::Request& req,
+                                      httplib::Response& res) {
+    try {
+      std::lock_guard<std::mutex> lock(
+          data_mutex);  // Ensure thread safety when accessing shared data
+      ddlManager manager;
+      RemoveOptions options;
+      options.remove_done = true;
+      CommandResult command_result =
+          manager.removeDDL(options, [](const std::string& message) {
+            return true;
+            // the confirm is done by front-end, so we can ignore it here
+          });
+      CommandResult list_command_result;
+      auto result = manager.listDDL(ListOptions{}, list_command_result,
+                                    [&](const std::string& warning) {
+                                      // Since reuse is checked during addDDL,
+                                      // we can ignore warnings here
+                                    });
+      nlohmann::json payload = nlohmann::json::object();
+      payload["status"] = statusToString(command_result);
+      payload["message"] = command_result.error_message;
+      nlohmann::json warnings = nlohmann::json::array();
+      for (const auto& warning : command_result.warnings) {
+        warnings.push_back(warning);
+      }
+      for (const auto& warning : list_command_result.warnings) {
+        warnings.push_back(warning);
+      }
+      payload["warnings"] = std::move(warnings);
+      payload["data"] = nlohmann::json::array();
+      if (result.has_value()) {
+        for (const auto& ddl : result.value()) {
+          payload["data"].push_back(ddlToJson(ddl));
+        }
+      }
+      res.set_header("Cache-Control", "no-store");
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    } catch (const std::exception& e) {
+      nlohmann::json payload = {
+          {"status", "FAIL"},
+          {"message", std::string("ERROR: Exception occurred: ") + e.what()},
+          {"warnings", nlohmann::json::array()},
+          {"data", nlohmann::json::array()}};
+      res.status = 500;
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    }
+  });
+
+  svr.Delete("/api/ddls/:id", [](const httplib::Request& req,
+                                 httplib::Response& res) {
+    try {
+      std::lock_guard<std::mutex> lock(
+          data_mutex);  // Ensure thread safety when accessing shared data
+      std::string id_str = req.path.substr(std::string("/api/ddls/").size());
+      int id = std::stoi(id_str);
+      bool confirmed = req.get_param_value("confirmed") == "true";
+      RemoveOptions options;
+      options.id = id;
+      ddlManager manager;
+      options.remove_done = false;
+      options.id = id;
+      CommandResult command_result;
+      if (confirmed) {
+        command_result =
+            manager.removeDDL(options, [](const std::string& message) {
+              return true;  // Confirmed, so we can ignore the confirmation here
+            });
+      } else {
+        command_result =
+            manager.removeDDL(options, [](const std::string& message) {
+              return false;  // Not confirmed, so we can ignore the confirmation
+                             // here
+            });
+      }
+      CommandResult list_command_result;
+      auto result = manager.listDDL(ListOptions{}, list_command_result,
+                                    [&](const std::string& warning) {
+                                      // Since reuse is checked during addDDL,
+                                      // we can ignore warnings here
+                                    });
+      nlohmann::json payload = nlohmann::json::object();
+      if (confirmed) {
+        payload["status"] = statusToString(command_result);
+        payload["message"] = command_result.error_message;
+      } else {
+        payload["status"] = "NEED_CONFIRM";
+        payload["message"] = "";
+      }
+      nlohmann::json warnings = nlohmann::json::array();
+      for (const auto& warning : command_result.warnings) {
+        warnings.push_back(warning);
+      }
+      for (const auto& warning : list_command_result.warnings) {
+        warnings.push_back(warning);
+      }
+      payload["warnings"] = std::move(warnings);
+      payload["data"] = nlohmann::json::array();
+      if (result.has_value()) {
+        for (const auto& ddl : result.value()) {
+          payload["data"].push_back(ddlToJson(ddl));
+        }
+      }
+      res.set_header("Cache-Control", "no-store");
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    } catch (const std::exception& e) {
+      nlohmann::json payload = {
+          {"status", "FAIL"},
+          {"message", std::string("ERROR: Exception occurred: ") + e.what()},
+          {"warnings", nlohmann::json::array()},
+          {"data", nlohmann::json::array()}};
+      res.status = 500;
+      res.set_content(payload.dump(), "application/json; charset=UTF-8");
+    }
+  });
+
   int actual_port = -1;
   if (requested_port == 0) {
     actual_port = svr.bind_to_any_port("127.0.0.1");

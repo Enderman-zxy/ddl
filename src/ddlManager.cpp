@@ -355,7 +355,6 @@ CommandResult ddlManager::removeDDL(const RemoveOptions& options,
 }
 
 CommandResult ddlManager::changeDDL(const ChangeOptions& options,
-                                    const ConfirmCallback& askUserConfirm,
                                     const FeedBackCallback& feedback) {
   if (options.id <= 0) {
     return CommandResult{CommandStatus::INVALID_PARAM,
@@ -417,11 +416,6 @@ CommandResult ddlManager::changeDDL(const ChangeOptions& options,
       return CommandResult{CommandStatus::INVALID_PARAM,
                            "ERROR: The new due date is invalid.",
                            {}};
-    }
-    if (!askUserConfirm("Are you sure to change the due date?")) {
-      command_result.status = CommandStatus::CANCELED;
-      command_result.error_message = "ERROR: The operation is canceled.";
-      return command_result;
     }
     DDLs[index].deadline_ = getNumberDate(*options.new_due_date);
   }

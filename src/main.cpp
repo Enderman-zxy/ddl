@@ -110,7 +110,8 @@ int main(int argc, char** argv) {
   });
 
   auto* undone_cmd = app.add_subcommand("undone", "Mark a DDL as undone");
-  undone_cmd->add_option("--id", undone_options.id, "ID of the DDL to mark as undone")
+  undone_cmd
+      ->add_option("--id", undone_options.id, "ID of the DDL to mark as undone")
       ->required();
   undone_cmd->add_flag("-q,--silent", silent, "Silent mode (no output)");
   undone_cmd->callback([&]() {
@@ -179,12 +180,8 @@ int main(int argc, char** argv) {
   change_cmd->callback([&]() {
     interaction_manager.setSilent(silent);
     ddlManager manager;
-    auto command_result = manager.changeDDL(
-        change_options,
-        [&](const std::string& message) {
-          return interaction_manager.askUserConfirm(message);
-        },
-        [&](const std::string& message) {
+    auto command_result =
+        manager.changeDDL(change_options, [&](const std::string& message) {
           interaction_manager.printMessage(message);
         });
     interaction_manager.printError(command_result);
