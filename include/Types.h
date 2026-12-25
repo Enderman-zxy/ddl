@@ -73,6 +73,10 @@ struct DoneOptions {
   int id;
 };
 
+struct UndoneOptions {
+  int id;
+};
+
 struct RemoveOptions {
   int id = -1;
   bool remove_done = 0;

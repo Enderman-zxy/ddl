@@ -223,6 +223,58 @@ CommandResult ddlManager::doneDDL(const DoneOptions& options) {
   return command_result;
 }
 
+CommandResult ddlManager::undoneDDL(const UndoneOptions& options) {
+  if (options.id <= 0) {
+    return CommandResult{CommandStatus::INVALID_PARAM,
+                         "ERROR: The id must be a positive integer.",
+                         {}};
+  }
+  int id = options.id;
+  FileManager file_manager{};
+  std::vector<DDL> DDLs;
+  CommandResult command_result;
+  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  if (!load_result.success) {
+    command_result = {CommandStatus::FILE_ERROR, load_result.error_message,
+                      load_result.warnings};
+    return command_result;
+  }
+  command_result.warnings = load_result.warnings;
+  std::vector<int> id_reuse_checker;
+  for (size_t i = 0; i < DDLs.size(); i++) {
+    if (DDLs[i].id_ == id) {
+      id_reuse_checker.push_back(i);
+    }
+  }
+  if (id_reuse_checker.size() > 1) {
+    command_result.status = CommandStatus::ID_REUSED;
+    command_result.error_message =
+        "ERROR: The id " + std::to_string(id) + " is reused in the file.";
+    return command_result;
+  }
+  if (id_reuse_checker.size() == 0) {
+    command_result.status = CommandStatus::NOT_FOUND;
+    command_result.error_message =
+        "ERROR: The id " + std::to_string(id) + " is not found in the file.";
+    return command_result;
+  }
+  if (!DDLs[id_reuse_checker[0]].done_) {
+    command_result.status = CommandStatus::ALREADY_DONE;
+    command_result.error_message =
+        "ERROR: The DDL with the specified id is already undone.";
+    return command_result;
+  }
+  DDLs[id_reuse_checker[0]].done_ = false;
+
+  if (!file_manager.saveAllToJSON(DDLs)) {
+    command_result.status = CommandStatus::FILE_ERROR;
+    command_result.error_message = "ERROR: Failed to save the file.";
+    return command_result;
+  }
+  command_result.status = CommandStatus::SUCCEED;
+  return command_result;
+}
+
 CommandResult ddlManager::removeDDL(const RemoveOptions& options,
                                     const ConfirmCallback& askUserConfirm) {
   if (options.id <= 0 && !options.remove_done) {

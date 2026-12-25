@@ -20,6 +20,7 @@ class ddlManager {
   std::optional<std::vector<DDL>> listDDL(const ListOptions& options,
                                           CommandResult& command_result, const WarningCallback& warnUser);
   CommandResult doneDDL(const DoneOptions& options);
+  CommandResult undoneDDL(const UndoneOptions& options);
   CommandResult removeDDL(const RemoveOptions& options,
                           const ConfirmCallback& askUserConfirm);
   CommandResult changeDDL(const ChangeOptions& options,

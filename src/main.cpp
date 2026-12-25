@@ -42,8 +42,10 @@ int main(int argc, char** argv) {
   AddOptions add_options;
   ListOptions list_options;
   DoneOptions done_options;
+  UndoneOptions undone_options;
   RemoveOptions remove_options;
   ChangeOptions change_options;
+
   auto* add_cmd = app.add_subcommand("add", "Add a new DDL");
   add_cmd->add_option("title", add_options.title, "Title of the DDL")
       ->required();
@@ -103,6 +105,18 @@ int main(int argc, char** argv) {
     interaction_manager.setSilent(silent);
     ddlManager manager;
     auto command_result = manager.doneDDL(done_options);
+    interaction_manager.printError(command_result);
+    final_status = command_result.status;
+  });
+
+  auto* undone_cmd = app.add_subcommand("undone", "Mark a DDL as undone");
+  undone_cmd->add_option("--id", undone_options.id, "ID of the DDL to mark as undone")
+      ->required();
+  undone_cmd->add_flag("-q,--silent", silent, "Silent mode (no output)");
+  undone_cmd->callback([&]() {
+    interaction_manager.setSilent(silent);
+    ddlManager manager;
+    auto command_result = manager.undoneDDL(undone_options);
     interaction_manager.printError(command_result);
     final_status = command_result.status;
   });
