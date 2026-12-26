@@ -21,7 +21,6 @@ extern "C" {
 #include <html_res.h>
 }
 
-
 namespace {
 std::mutex data_mutex;
 
@@ -375,6 +374,7 @@ bool WebServer::run(int requested_port, bool open_browser) {
       options.remove_done = false;
       options.id = id;
       CommandResult command_result;
+      // bool need_confirmation = false;
       if (confirmed) {
         command_result = manager.removeDDL(options, [](const std::string&) {
           return true;  // Confirmed, so we can ignore the confirmation here
@@ -396,8 +396,13 @@ bool WebServer::run(int requested_port, bool open_browser) {
         payload["status"] = statusToString(command_result);
         payload["message"] = command_result.error_message;
       } else {
-        payload["status"] = "NEED_CONFIRM";
-        payload["message"] = "";
+        if (command_result.status == CommandStatus::CANCELED) {
+          payload["status"] = "NEED_CONFIRM";
+          payload["message"] = "";
+        } else {
+          payload["status"] = statusToString(command_result);
+          payload["message"] = command_result.error_message;
+        }
       }
       nlohmann::json warnings = nlohmann::json::array();
       for (const auto& warning : command_result.warnings) {
