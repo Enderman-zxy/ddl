@@ -148,6 +148,18 @@ build\ddl.exe change --id id [--title "新标题"] [--due "新截止日期"] [--
 - title、due 和 tag 是可选的，但至少需要其中一个。它们可以以任意顺序组合在一起。
 
 
+### bak 命令
+在 Linux 或 MacOS 中：
+``` bash
+./build/ddl bak [-q/--silent]
+```
+在 Windows 中：
+```powershell
+build\ddl.exe bak [-q/--silent]
+```
+这个命令用于显式地备份 JSON 文件。备份文件将被保存为 `data.json.bak`，如果已经存在，则会覆盖它。
+
+
 ## 文件存储
 所有的 DDL 将会被保存在 Linux 的 `~/.ddl/data.json` 文件中，或者 Windows 的 `C:\Users\<username>\.ddl\data.json` 文件中，其中 `<username>` 是你在系统中的用户名。
 你的主题配置将会被保存在与 `data.json` 相同目录下的 `theme_config.json` 文件中。这个文件只有在你运行 `theme` 命令并设置了主题后才会被创建。如果你想要将主题重置为默认主题，请删除这个文件。

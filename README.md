@@ -149,6 +149,18 @@ build\ddl.exe change --id id [--title "new title"] [--due "new due date"] [--tag
 ```
 title, due and tag are optional, but at least one of them are required. They can be combined together at any order.
 
+### bak command
+In Linux or MacOS:
+``` bash
+./build/ddl bak [-q/--silent]
+```
+In Windows:
+```powershell
+build\ddl.exe bak [-q/--silent]
+```
+
+This command will backup the `data.json` file to `data.json.bak`.
+
 ## File storage
 All the DDLs will be saved in a file named `data.json` in the directory `~/.ddl/` in Linux or `C:\Users\<username>\.ddl\` in Windows, where `<username>` is your username in the system.
 Your theme configuration will be saved in a file named `theme_config.json` in the same directory as `data.json`. This file will only be created after you run the `theme` command and set your theme. If you want to reset your theme to the default theme, please delete this file.
