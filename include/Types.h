@@ -4,6 +4,10 @@
 #include <string>
 #include <vector>
 
+/**
+ * @brief 基本数据结构的定义
+ */
+
 enum class CommandStatus {
   SUCCEED = 0,
   INVALID_PARAM = 1,

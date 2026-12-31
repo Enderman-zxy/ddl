@@ -7,6 +7,10 @@
 
 #include "Types.h"
 
+/**
+ * @brief 基本工具函数和数据结构的定义
+ */
+
 constexpr Os currentOs() noexcept {
 #if defined(_WIN32)
   return Os::Windows;
@@ -47,18 +51,8 @@ inline std::ostream& operator<<(std::ostream& os, const DDL& T) {
   return os;
 }
 
-/**
- * @brief 把日期由字符串转换为年月日
- * @param 日期字符串
- * @return Date结构体，包含年、月、日三个值
- */
 Date getNumberDate(const std::string& date);
 
-/**
- * @brief 检查日期是否合法
- * @param 日期字符串
- * @return 是则返回true，否则返回false
- */
 bool checkDate(const std::string& date);
 
 bool hasInvalidCharacters(const std::string& str);

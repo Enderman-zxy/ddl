@@ -8,6 +8,10 @@
 #include "Types.h"
 #include "util.h"
 
+/**
+ * @brief 业务逻辑层，处理DDL的增删改查等操作
+ */
+
 using ConfirmCallback = std::function<bool(const std::string&)>;
 using WarningCallback = std::function<void(const std::string&)>;
 using FeedBackCallback = std::function<void(const std::string&)>;

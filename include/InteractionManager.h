@@ -4,6 +4,10 @@
 
 #include "Types.h"
 
+/**
+ * @brief 处理用户交互的类，负责打印信息、获取用户输入等
+ */
+
 struct DDL;
 
 class InteractionManager {

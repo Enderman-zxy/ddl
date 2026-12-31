@@ -10,6 +10,10 @@
 #include "Types.h"
 #include "util.h"
 
+/**
+ * @brief 处理文件的类，负责文件的读取、写入和路径管理
+ */
+
 class FileManager {
  public:
   // FileManager() = delete;
