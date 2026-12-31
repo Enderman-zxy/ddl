@@ -23,18 +23,19 @@ class FileManager {
     theme_config_path_ = getThemeConfigFilePath();
   };
 
-  FileLoadResult loadOrCreate(std::vector<DDL>& out);
+  FileOperationResult loadOrCreate(std::vector<DDL>& out);
   bool checkJsonFilePath();
   bool checkTsvFilePath();
   bool checkConfigFilePath();
-  FileLoadResult loadFromFileTSV(std::vector<DDL>& out);
+  FileOperationResult loadFromFileTSV(std::vector<DDL>& out);
   bool createDirectory();
   bool saveAllToJSON(const std::vector<DDL>& DDLs);
-  FileLoadResult loadFromFileJSON(std::vector<DDL>& out);
+  FileOperationResult loadFromFileJSON(std::vector<DDL>& out);
   bool loadTsvToJson(std::vector<DDL>& transfer);
   std::error_code renameTsvToBak();
-  FileLoadResult loadThemeConfig(Theme& theme);
+  FileOperationResult loadThemeConfig(Theme& theme);
   bool saveThemeConfig(const Theme& theme);
+  FileOperationResult bakJsonFile();
 
  private:
   std::filesystem::path path_;

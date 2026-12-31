@@ -42,7 +42,7 @@ struct Date {
   bool operator>=(const Date& o) const { return tied() >= o.tied(); }
 };
 
-struct FileLoadResult {
+struct FileOperationResult {
   bool success;
   std::string error_message;
   std::vector<std::string> warnings;
@@ -92,4 +92,3 @@ struct ChangeOptions {
   std::optional<std::string> new_due_date;
   std::optional<std::string> new_tag_title;
 };
-

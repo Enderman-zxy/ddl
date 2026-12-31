@@ -82,7 +82,7 @@ CommandResult ddlManager::addDDL(AddOptions const& options,
 
   FileManager file_manager{};
   std::vector<DDL> DDLs;
-  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  FileOperationResult load_result = file_manager.loadOrCreate(DDLs);
   if (!load_result.success) {
     return CommandResult{CommandStatus::FILE_ERROR, load_result.error_message,
                          load_result.warnings};
@@ -114,7 +114,8 @@ CommandResult ddlManager::addDDL(AddOptions const& options,
 std::optional<std::vector<DDL>> ddlManager::listDDL(
     const ListOptions& options, CommandResult& command_result,
     const WarningCallback& warnUser) {
-  if (options.tag_title.has_value() && hasInvalidCharacters(options.tag_title.value())) {
+  if (options.tag_title.has_value() &&
+      hasInvalidCharacters(options.tag_title.value())) {
     return std::nullopt;
   }
   if (options.due_date.has_value() && !checkDate(options.due_date.value())) {
@@ -127,7 +128,7 @@ std::optional<std::vector<DDL>> ddlManager::listDDL(
 
   FileManager file_manager{};
   std::vector<DDL> DDLs;
-  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  FileOperationResult load_result = file_manager.loadOrCreate(DDLs);
   if (!load_result.success) {
     command_result = {CommandStatus::FILE_ERROR, load_result.error_message,
                       load_result.warnings};
@@ -135,7 +136,8 @@ std::optional<std::vector<DDL>> ddlManager::listDDL(
   }
   warnUser(warnReuse(DDLs).value_or(""));
   std::vector<DDL> filtered_DDLs;
-  if (!options.tag_title.has_value() && !options.due_date.has_value()) {  // no fliter
+  if (!options.tag_title.has_value() &&
+      !options.due_date.has_value()) {  // no fliter
     command_result = {CommandStatus::SUCCEED, load_result.error_message,
                       load_result.warnings};
     filtered_DDLs = DDLs;
@@ -179,7 +181,7 @@ CommandResult ddlManager::doneDDL(const DoneOptions& options) {
   FileManager file_manager{};
   std::vector<DDL> DDLs;
   CommandResult command_result;
-  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  FileOperationResult load_result = file_manager.loadOrCreate(DDLs);
   if (!load_result.success) {
     command_result = {CommandStatus::FILE_ERROR, load_result.error_message,
                       load_result.warnings};
@@ -231,7 +233,7 @@ CommandResult ddlManager::undoneDDL(const UndoneOptions& options) {
   FileManager file_manager{};
   std::vector<DDL> DDLs;
   CommandResult command_result;
-  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  FileOperationResult load_result = file_manager.loadOrCreate(DDLs);
   if (!load_result.success) {
     command_result = {CommandStatus::FILE_ERROR, load_result.error_message,
                       load_result.warnings};
@@ -282,7 +284,7 @@ CommandResult ddlManager::removeDDL(const RemoveOptions& options,
   }
   FileManager file_manager{};
   std::vector<DDL> DDLs;
-  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  FileOperationResult load_result = file_manager.loadOrCreate(DDLs);
   CommandResult command_result;
   if (!load_result.success) {
     command_result = {CommandStatus::FILE_ERROR, load_result.error_message,
@@ -367,7 +369,7 @@ CommandResult ddlManager::changeDDL(const ChangeOptions& options,
   }
   FileManager file_manager{};
   std::vector<DDL> DDLs;
-  FileLoadResult load_result = file_manager.loadOrCreate(DDLs);
+  FileOperationResult load_result = file_manager.loadOrCreate(DDLs);
   CommandResult command_result;
   if (!load_result.success) {
     command_result = {CommandStatus::FILE_ERROR, load_result.error_message,

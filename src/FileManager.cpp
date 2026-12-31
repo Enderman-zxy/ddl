@@ -77,9 +77,9 @@ bool FileManager::checkLine(const std::vector<std::string>& strs) {
   return true;
 }
 
-FileLoadResult FileManager::loadFromFileJSON(std::vector<DDL>& out) {
+FileOperationResult FileManager::loadFromFileJSON(std::vector<DDL>& out) {
   std::ifstream json_data(path_, std::ios::in);
-  FileLoadResult result;
+  FileOperationResult result;
   if (!json_data) {
     result.success = false;
     result.error_message =
@@ -178,9 +178,9 @@ FileLoadResult FileManager::loadFromFileJSON(std::vector<DDL>& out) {
  * @brief 读取data.tsv并检查id复用问题
  * @return DDL
  */
-FileLoadResult FileManager::loadFromFileTSV(std::vector<DDL>& out) {
+FileOperationResult FileManager::loadFromFileTSV(std::vector<DDL>& out) {
   std::fstream tsv_data(tsv_path_, std::ios::in);
-  FileLoadResult result;
+  FileOperationResult result;
   if (!tsv_data) {
     result.success = false;
     result.error_message =
@@ -301,8 +301,8 @@ bool FileManager::saveAllToJSON(const std::vector<DDL>& DDLs) {
   return true;
 }
 
-FileLoadResult FileManager::loadOrCreate(std::vector<DDL>& out) {
-  FileLoadResult result = {false, "", {}};
+FileOperationResult FileManager::loadOrCreate(std::vector<DDL>& out) {
+  FileOperationResult result = {false, "", {}};
   if (!checkJsonFilePath()) {
     result.warnings.push_back(
         "Warning: The JSON file does not exist. It will be created.");
@@ -318,7 +318,7 @@ FileLoadResult FileManager::loadOrCreate(std::vector<DDL>& out) {
       return result;
     }
   }
-  FileLoadResult load_result = loadFromFileJSON(out);
+  FileOperationResult load_result = loadFromFileJSON(out);
   if (!load_result.success) {
     result.success = false;
     result.error_message = load_result.error_message;
@@ -341,8 +341,8 @@ bool FileManager::checkConfigFilePath() {
   return false;
 }
 
-FileLoadResult FileManager::loadThemeConfig(Theme& theme) {
-  FileLoadResult result = {false, "", {}};
+FileOperationResult FileManager::loadThemeConfig(Theme& theme) {
+  FileOperationResult result = {false, "", {}};
   if (!checkConfigFilePath()) {
     theme = {"gray", "magenta", "orange", "green"};
     result.warnings.push_back(
@@ -401,4 +401,21 @@ bool FileManager::saveThemeConfig(const Theme& theme) {
     return false;
   }
   return true;
+}
+
+FileOperationResult FileManager::bakJsonFile() {
+  if (!checkJsonFilePath()) {
+    return {false, "ERROR: The JSON file does not exist.", {}};
+  }
+  std::filesystem::path jsonFilePath(path_);
+  std::filesystem::path bakFilePath = jsonFilePath;
+  bakFilePath += ".bak";
+  std::error_code ec;
+  std::filesystem::copy_file(jsonFilePath, bakFilePath,
+                             std::filesystem::copy_options::overwrite_existing,
+                             ec);
+  if (ec) {
+    return {false, "ERROR: Fail to backup the JSON file: " + ec.message(), {}};
+  }
+  return {true, "", {}};
 }

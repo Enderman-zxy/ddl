@@ -21,7 +21,7 @@ bool handleTsvToJsonMigration(InteractionManager& interaction_manager,
     return true;
   }
   std::vector<DDL> transfer;
-  FileLoadResult result = file_manager.loadFromFileTSV(transfer);
+  FileOperationResult result = file_manager.loadFromFileTSV(transfer);
   if (!result.success) {
     interaction_manager.printError(CommandResult{
         CommandStatus::FILE_ERROR, result.error_message, result.warnings});
@@ -33,7 +33,7 @@ bool handleTsvToJsonMigration(InteractionManager& interaction_manager,
       return true;
     } else if (action == MigrationAction::Append) {
       std::vector<DDL> existing;
-      FileLoadResult load_result = file_manager.loadFromFileJSON(existing);
+      FileOperationResult load_result = file_manager.loadFromFileJSON(existing);
       if (!load_result.success) {
         interaction_manager.printError(CommandResult{CommandStatus::FILE_ERROR,
                                                      load_result.error_message,

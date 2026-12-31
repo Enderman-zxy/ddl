@@ -204,6 +204,23 @@ int main(int argc, char** argv) {
     }
   });
 
+  auto* bak_cmd = app.add_subcommand("bak", "Backup the data file");
+  bak_cmd->add_flag("-q,--silent", silent, "Silent mode (no output)");
+  bak_cmd->callback([&]() {
+    FileManager file_manager;
+    InteractionManager interaction_manager;
+    interaction_manager.setSilent(silent);
+    auto result = file_manager.bakJsonFile();
+    if (!result.success) {
+      interaction_manager.printError(
+          {CommandStatus::FILE_ERROR, result.error_message, result.warnings});
+      final_status = CommandStatus::FILE_ERROR;
+    } else {
+      interaction_manager.printError({CommandStatus::SUCCEED, "", result.warnings});
+      final_status = CommandStatus::SUCCEED;
+    }
+  });
+
   try {
     app.require_subcommand(1);  // Require at least one subcommand
     CLI11_PARSE(app, argc, argv);
