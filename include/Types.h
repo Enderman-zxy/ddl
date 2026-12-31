@@ -68,8 +68,8 @@ struct AddOptions {
 };
 
 struct ListOptions {
-  std::string due_date;
-  std::string tag_title = "Undetermined";
+  std::optional<std::string> due_date;
+  std::optional<std::string> tag_title;
   SortBy sort_by = SortBy::ID;
 };
 

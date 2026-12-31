@@ -114,15 +114,15 @@ CommandResult ddlManager::addDDL(AddOptions const& options,
 std::optional<std::vector<DDL>> ddlManager::listDDL(
     const ListOptions& options, CommandResult& command_result,
     const WarningCallback& warnUser) {
-  if (!options.tag_title.empty() && hasInvalidCharacters(options.tag_title)) {
+  if (options.tag_title.has_value() && hasInvalidCharacters(options.tag_title.value())) {
     return std::nullopt;
   }
-  if (!options.due_date.empty() && !checkDate(options.due_date)) {
+  if (options.due_date.has_value() && !checkDate(options.due_date.value())) {
     return std::nullopt;
   }
   Date due_date;
-  if (!options.due_date.empty()) {
-    due_date = getNumberDate(options.due_date);
+  if (options.due_date.has_value()) {
+    due_date = getNumberDate(options.due_date.value());
   }
 
   FileManager file_manager{};
@@ -135,12 +135,11 @@ std::optional<std::vector<DDL>> ddlManager::listDDL(
   }
   warnUser(warnReuse(DDLs).value_or(""));
   std::vector<DDL> filtered_DDLs;
-  if (options.tag_title == "Undetermined" && due_date.year_ == 0 &&
-      due_date.month_ == 0 && due_date.mday_ == 0) {  // no fliter
+  if (!options.tag_title.has_value() && !options.due_date.has_value()) {  // no fliter
     command_result = {CommandStatus::SUCCEED, load_result.error_message,
                       load_result.warnings};
     filtered_DDLs = DDLs;
-  } else if (options.tag_title == "Undetermined" &&
+  } else if (!options.tag_title.has_value() &&
              (due_date.year_ != 0 || due_date.month_ != 0 ||
               due_date.mday_ != 0)) {  // fliter by due date
     command_result = {CommandStatus::SUCCEED, load_result.error_message,
@@ -152,11 +151,10 @@ std::optional<std::vector<DDL>> ddlManager::listDDL(
       }
     }
   } else {  // fliter by tag title
-    std::string tag_title = options.tag_title;
     command_result = {CommandStatus::SUCCEED, load_result.error_message,
                       load_result.warnings};
     for (const auto& ddl : DDLs) {
-      if (ddl.tag_ == tag_title) {
+      if (ddl.tag_ == options.tag_title.value()) {
         filtered_DDLs.push_back(ddl);
       }
     }
